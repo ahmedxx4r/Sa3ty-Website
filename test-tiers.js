@@ -132,5 +132,10 @@ ok('dark theme styles in CSS', /\[data-theme="dark"\]/.test(css) && /--bg:#0B122
 ok('theme toggle button in HTML', /id="themeBtn"/.test(html) && /الوضع الليلي/.test(html));
 ok('theme persists via localStorage + system default', /sa3ty-theme/.test(html) && /prefers-color-scheme: dark/.test(html));
 
+/* ===== Tier cards: price only, no «متوسط السوق» label ===== */
+ok('tier card note is price only (AR)', run(`T.ar.tierAvgNote('400')`) === '400 ج.م/ساعة', run(`T.ar.tierAvgNote('400')`));
+ok('tier card note is price only (EN)', run(`T.en.tierAvgNote('400')`) === '400 EGP/h', run(`T.en.tierAvgNote('400')`));
+ok('no market-average label in tierAvgNote source', !/tierAvgNote:\(a\)=>`[^`]*(متوسط السوق|Market average)/.test(src));
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
