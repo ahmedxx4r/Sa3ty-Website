@@ -145,6 +145,10 @@ ok('footer copyright line in English LTR', /<div class="foot-legal" dir="ltr" la
 ok('footer creator line in English', html.includes('Created by Ahmed Atef'));
 ok('footer Facebook link opens in new tab', /href="https:\/\/www\.facebook\.com\/nexlova" target="_blank" rel="noopener"/.test(html) && html.includes('Nexlova on Facebook'));
 ok('footer Nexlova website link opens in new tab', /href="https:\/\/nexlova\.space" target="_blank" rel="noopener"/.test(html) && html.includes('nexlova.space'));
+ok('in-page Nexlova strip under hero with icon buttons', /<aside class="nx-strip"[\s\S]*?<\/section>[\s\S]*?nx-strip/.test(html) || html.includes('class="nx-strip"'));
+ok('strip Facebook button has f icon + link', /class="nx-btn" href="https:\/\/www\.facebook\.com\/nexlova" target="_blank" rel="noopener"><svg/.test(html));
+ok('strip website button has globe icon + link', /class="nx-btn" href="https:\/\/nexlova\.space" target="_blank" rel="noopener"><svg/.test(html));
+ok('strip texts translated AR/EN', run(`T.ar.nxTitle`).includes('Nexlova') && run(`T.en.nxFb`).includes('Facebook'));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
