@@ -38,12 +38,13 @@ const COMPLEX = [
   { v:1.6, ar:'معقد', en:'Complex', na:'تفاصيل كتير ومتطلبات بتتغير', ne:'Many details, shifting scope' },
   { v:2.0, ar:'معقد جدًا', en:'Very complex', na:'مسؤولية كبيرة وتنسيق مع أكتر من طرف', ne:'High responsibility, many stakeholders' }
 ];
-const EXP = [
-  { v:1.0, ar:'مبتدئ', en:'Beginner', na:'بورتفوليو صغير أو أول شغل', ne:'Small portfolio' },
-  { v:1.2, ar:'شغل كويس', en:'Solid', na:'شغل مرضي وعملاء سابقين', ne:'Good work, past clients' },
-  { v:1.5, ar:'بورتفوليو قوي', en:'Strong portfolio', na:'نتايج وأعمال واضحة', ne:'Clear results and work' },
-  { v:1.8, ar:'متخصص متقدم', en:'Specialist', na:'تخصص نادر وخبرة واضحة', ne:'Niche expertise' },
-  { v:2.0, ar:'خبير بسمعة', en:'Expert', na:'سمعة قوية وعملاء بيدوروا عليك', ne:'Strong reputation' }
+/* Experience tiers: picking a tier selects the market band used for pricing.
+   The tier average already reflects experience, so there is no extra
+   experience multiplier (that would double-count it). */
+const TIERS = [
+  { id:'beginner', ar:'مبتدئ', en:'Beginner', na:'لسه بيبدأ، بورتفوليو صغير', ne:'Just starting, small portfolio' },
+  { id:'mid', ar:'متوسط', en:'Mid-level', na:'شغل ثابت وعملاء سابقين', ne:'Steady work, past clients' },
+  { id:'expert', ar:'خبير', en:'Expert', na:'سمعة قوية وتخصص واضح', ne:'Strong reputation, clear specialty' }
 ];
 const VALUE = [
   { v:1.0, ar:'عميل صغير', en:'Small client', na:'محل أو مطعم أو مشروع فردي', ne:'Shop, restaurant, solo project' },
@@ -52,26 +53,34 @@ const VALUE = [
   { v:2.0, ar:'مشروع حيوي', en:'Critical', na:'الشغل ده بيوقف عليه دخل العميل', ne:'The client income depends on it' }
 ];
 
-/* ============ EGYPT MARKET DATA (EGP/hour, Dec 2026) ============
-   Estimates from published Egyptian market sources (freelance rate guides,
-   studio price lists, Upwork Egypt rates converted at ~54 EGP/USD).
-   Full research: market-research.md in the repo. */
+/* ============ EGYPT MARKET DATA BY EXPERIENCE TIER (EGP/hour, Dec 2026) ============
+   Each field has three tighter bands (beginner / mid / expert) split from the
+   published Egyptian ranges: where a source already published per-level bands
+   (DrJobPro 2026 guide, software-cost study) those bands are used directly;
+   otherwise the overall range was split into lower/middle/upper bands.
+   `min` is kept for internal math only and is never displayed — the UI shows
+   the tier average and highest only. Full research: market-research.md. */
 const MARKET = {
-  content:  { min:300, avg:700,  max:1800 },
-  webdev:   { min:250, avg:700,  max:2000 },
-  design:   { min:250, avg:600,  max:1500 },
-  video:    { min:250, avg:600,  max:1500 },
-  social:   { min:150, avg:350,  max:800 },
-  writing:  { min:200, avg:450,  max:1200 },
-  translate:{ min:200, avg:450,  max:1200 },
-  photo:    { min:400, avg:900,  max:2000 },
-  consult:  { min:600, avg:1200, max:3000 },
-  custom:   { min:250, avg:600,  max:2000 }
+  content:  { beginner:{min:300,avg:400,max:500},   mid:{min:500,avg:750,max:1000},   expert:{min:1000,avg:1400,max:1800} },
+  webdev:   { beginner:{min:250,avg:350,max:450},   mid:{min:500,avg:700,max:900},    expert:{min:1000,avg:1500,max:2000} },
+  design:   { beginner:{min:250,avg:325,max:400},   mid:{min:400,avg:600,max:800},    expert:{min:800,avg:1150,max:1500} },
+  video:    { beginner:{min:300,avg:400,max:500},   mid:{min:500,avg:700,max:900},    expert:{min:900,avg:1200,max:1500} },
+  social:   { beginner:{min:150,avg:200,max:250},   mid:{min:250,avg:350,max:450},    expert:{min:450,avg:600,max:800} },
+  writing:  { beginner:{min:200,avg:275,max:350},   mid:{min:350,avg:500,max:700},    expert:{min:700,avg:950,max:1200} },
+  translate:{ beginner:{min:250,avg:325,max:400},   mid:{min:400,avg:550,max:700},    expert:{min:700,avg:950,max:1200} },
+  photo:    { beginner:{min:400,avg:500,max:600},   mid:{min:600,avg:850,max:1100},   expert:{min:1100,avg:1500,max:2000} },
+  consult:  { beginner:{min:600,avg:750,max:900},   mid:{min:900,avg:1250,max:1600},  expert:{min:1600,avg:2300,max:3000} },
+  custom:   { beginner:{min:250,avg:325,max:400},   mid:{min:400,avg:600,max:800},    expert:{min:800,avg:1400,max:2000} }
 };
+function tierFor() { return TIERS[S.tier] || TIERS[1]; }
 function marketFor() {
   const f = S.field !== null ? FIELDS[S.field] : null;
-  return (f && MARKET[f.id]) || MARKET.custom;
+  const bands = (f && MARKET[f.id]) || MARKET.custom;
+  return bands[tierFor().id] || bands.mid;
 }
+
+/* Flow order: field -> project -> experience/details -> RESULT -> costs check (last, optional). */
+const STEP_ORDER = [1, 2, 3, 'result', 5];
 
 /* ============ I18N ============ */
 const T = {
@@ -81,40 +90,54 @@ const T = {
     heroSub:'مش تخمين. اختار مجالك، جاوب على كام سؤال، واطلع برقم مبني على وقتك ومصاريفك وخبرتك وقيمة المشروع عند العميل.',
     s1Title:'اختار مجالك', s1Sub:'كل مجال له أنواع خدمات مختلفة، اختار اللي يناسب شغلك.',
     s2Title:'تفاصيل المشروع', s2Sub:'اختار نوع الخدمة، واكتب هتاخد منك كام ساعة',
-    s3Title:'مصاريفك الشهرية', s3Sub:'من هنا بنطلع سعر ساعة شغلك. القيم دي مبدئية، غيّرها بأرقامك.',
-    s4Title:'الصعوبة والخبرة والعميل', s4Sub:'التلاتة دول بيرفعوا أو بيقللوا السعر فوق أقل سعر للمشروع.',
+    s3Title:'مستوى خبرتك وتفاصيل المشروع', s3Sub:'مستوى الخبرة بيحدد نطاق سعر السوق اللي هنحسب عليه، والصعوبة وحجم العميل بيظبطوا سعر ساعتك.',
+    s5Title:'تأكد إن السعر بيغطي تكاليفك', s5Sub:'خطوة أخيرة اختيارية: اكتب مصاريفك الشهرية وهنقارنها بالسعر المقترح. لو السعر مش بيغطي تكاليفك، هنرفعه لأقل سعر يغطيها.',
+    gTier:'مستوى خبرتك في المجال ده',
     hoursLabel:'الخدمة دي هتاخد منك كام ساعة؟', hoursHint:'اكتب عدد الساعات اللي الخدمة هتاخدها منك فعليًا، على حسب خبرتك وشغلك اللي فات.', hoursRequired:'اكتب عدد الساعات الأول عشان نكمل 👆',
     lblTools:'تكلفة الأدوات والاشتراكات شهريًا (ج.م)',
     lblNet:'الإنترنت شهريًا (ج.م)', lblSpace:'المكتب/الكهربا/مكان الشغل شهريًا (ج.م)',
     lblHours:'ساعات شغل فعلية في الشهر (اللي بتتحاسب عليها)',
-    rateLabel:'سعر ساعتك', rateNote:'= (الأدوات + الإنترنت + المكان) ÷ ساعات الشغل الفعلية',
-    gComplex:'صعوبة المشروع', gExp:'خبرتك في المجال ده', gValue:'حجم العميل / قيمة المشروع عنده',
+    rateLabel:'سعر ساعة تكاليفك', rateNote:'= (الأدوات + الإنترنت + المكان) ÷ ساعات الشغل الفعلية',
+    gComplex:'صعوبة المشروع', gValue:'حجم العميل / قيمة المشروع عنده',
     gB:'اختياري: العميل متوقع يكسب كام من المشروع؟',
     bHint:'لو عارف رقم تقريبي، اكتبه وحدد نسبتك العادلة. الطريقة دي بتحسب السعر من قيمة الشغل عند العميل.',
     lblB:'المكسب المتوقع للعميل (ج.م)', lblS:'نسبتك من المكسب (%)',
-    resPill:'السعر المقترح', statFloor:'أقل سعر تقبله (تكاليفك)', statRate:'متوسط سعر الساعة في السوق', statHours:'ساعات المشروع',
-    mkTitle:'أسعار السوق المصري في مجالك', mkMinLabel:'أقل سعر ساعة في السوق', mkAvgLabel:'متوسط سعر الساعة', mkMaxLabel:'أعلى سعر ساعة',
-    mkProj:(h,a,lo,hi)=>`لمشروعك (${h} ساعة): سعر السوق المتوسط ${a} ج.م، والنطاق في السوق من ${lo} إلى ${hi} ج.م.`,
-    mkNote:'بناءً على أسعار السوق المصري المنشورة (أدلة أسعار الفريلانسر، قوائم أسعار استوديوهات، وأسعار Upwork مصر) — ديسمبر 2026. أرقام تقديرية بتتغير مع السوق.',
-    mkHint:(f,lo,avg,hi)=>`في السوق المصري، سعر ساعة ${f} بيتراوح من ${lo} إلى ${hi} ج.م، والمتوسط ${avg} ج.م.`,
-    liCostRate:'سعر ساعتك بناءً على تكاليفك', liCostFloor:'أقل سعر للمشروع بناءً على تكاليفك (الساعات × سعر ساعتك)',
-    liMktAvg:'متوسط سعر الساعة في السوق لمجالك', liMktBase:'سعر مشروعك بسعر السوق المتوسط (الساعات × المتوسط)',
-    liCostPrice:'سعرك بناءً على تكاليفك بعد المعاملات', liMktPrice:'سعر السوق بعد المعاملات (الصعوبة × الخبرة × العميل)',
+    resPill:'السعر المقترح', statFloor:'أقل سعر يغطي تكاليفك', statRate:'سعر ساعتك الفعلي', statHours:'ساعات المشروع',
+    floorPending:'لسه ما اتحسبتش',
+    mkTitle:(f,tier)=>`سعر ساعة ${f} في السوق المصري لمستوى ${tier}`, mkAvgLabel:'متوسط سعر الساعة', mkMaxLabel:'أعلى سعر ساعة',
+    mkProj:(h,avgP,maxP)=>`لمشروعك (${h} ساعة): بسعر السوق المتوسط ${avgP} ج.م، وبأعلى سعر ساعة يوصل ${maxP} ج.م.`,
+    mkNote:'بناءً على أسعار السوق المصري المنشورة حسب مستوى الخبرة (أدلة أسعار الفريلانسر، قوائم أسعار استوديوهات، وأسعار Upwork مصر) — ديسمبر 2026. أرقام تقديرية بتتغير مع السوق.',
+    mkHint:'في الخطوة الجاية هتختار مستوى خبرتك، وعلى أساسه هنطلع سعر ساعة السوق المناسب ليك.',
+    tierAvgNote:(a)=>`متوسط السوق: ${a} ج.م/ساعة`,
+    effHourly:(h)=>`سعر ساعتك الفعلي ${h} ج.م/ساعة`,
+    splitLine:(h,tools,net)=>`سعر ساعتك ${h} ج.م شامل أدوات واشتراكات بقيمة ${tools} ج.م/ساعة، والصافي ${net} ج.م/ساعة.`,
+    splitPending:'تفصيلة الأدوات والصافي هتظهر بعد خطوة التأكد من التكاليف.',
+    splitWarn:'تنبيه: الأدوات والاشتراكات لوحدها بتاكل سعر ساعتك أو بتعديه — راجع مصاريفك أو ارفع سعرك.',
+    totalSplit:(tools,net)=>`من إجمالي السعر: أدوات واشتراكات ${tools} ج.م، وصافي ليك ${net} ج.م.`,
+    floorRaised:(f)=>`السعر اترفع لأقل سعر يغطي تكاليفك (${f} ج.م) لأن سعر السوق كان أقل منه.`,
+    floorOk:(f)=>`السعر المقترح بيغطي تكاليفك (أقل سعر يغطيها ${f} ج.م).`,
+    costsBtn:'تأكد إن السعر بيغطي تكاليفك', backToResult:'ارجع للنتيجة',
+    verdictTitle:'نتيجة التأكد من التكاليف',
+    vCostRate:'سعر ساعة تكاليفك', vFloor:'أقل سعر يغطي تكاليفك', vSuggested:'السعر المقترح من السوق', vFinal:'السعر النهائي بعد التأكد',
+    liTierAvg:(tier)=>`متوسط سعر الساعة في السوق لمستوى ${tier}`, liMktBase:'سعر مشروعك بمتوسط السوق (الساعات × المتوسط)',
+    liEffHourly:'سعر ساعتك الفعلي (المتوسط × الصعوبة × العميل)',
+    liToolsPerHour:'نصيب الأدوات والاشتراكات من الساعة', liNetPerHour:'صافي ساعتك بعد الأدوات',
+    liToolsTotal:'نصيب الأدوات والاشتراكات من إجمالي السعر', liNetTotal:'الصافي ليك من إجمالي السعر',
+    liCostRate:'سعر ساعة تكاليفك', liCostFloor:'أقل سعر يغطي تكاليفك (الساعات × سعر ساعة التكاليف)',
     floorGuard:'السعر المقترح مش هينزل عن أقل سعر يغطي تكاليفك.',
     bdTitle:'إزاي طلع الرقم؟', vbTitle:'حساب بالقيمة عند العميل',
-    resDisclaimer:'الرقم ده تقدير مبني على أسعار السوق المصري في مجالك، ومتظبط على وقتك ومصاريفك وخبرتك وقيمة المشروع عند العميل، ومش هينزل عن أقل سعر يغطي تكاليفك. الأرقام تقديرية ومش عرض سعر نهائي.',
+    resDisclaimer:'الرقم ده تقدير مبني على أسعار السوق المصري لمستوى خبرتك، ومتظبط على وقتك وصعوبة المشروع وحجم العميل وقيمة المشروع عنده. بعد خطوة التكاليف، السعر مش هينزل عن أقل سعر يغطي تكاليفك. الأرقام تقديرية ومش عرض سعر نهائي.',
     copyBtn:'انسخ التسعير', restartBtn:'ابدأ من جديد', back:'رجوع', next:'التالي', showResult:'شوف السعر',
     footNote:'أداة تقدير — الأرقام تقديرية وليست عرض سعر نهائي. كل الحساب بيتم في المتصفح، ومفيش أي بيانات بتتسجل.',
-    steps:['المجال','المشروع','مصاريفك','التفاصيل','السعر'],
+    steps:['المجال','المشروع','الخبرة والتفاصيل','السعر','تكاليفك'],
     cur:'ج.م', hours:'ساعة', copied:'اتنسخ ✓',
     rangeTxt:(a,b)=>`نطاق تفاوض مقترح: ${a} — ${b} ج.م`,
     ctx:(f,t,h)=>`${f} · ${t} · ${h} ساعة`,
-    liHourly:'سعر ساعتك', liFloor:'أقل سعر للمشروع (الساعات × سعر الساعة)',
-    liComplex:'بعد معامل الصعوبة', liExp:'بعد معامل الخبرة', liValue:'بعد معامل قيمة العميل',
+    liComplex:'بعد معامل الصعوبة', liValue:'بعد معامل قيمة العميل',
     liValuePrice:'السعر بطريقة القيمة عند العميل', liFinal:'السعر المقترح النهائي',
     vbText:(b,s,p)=>`العميل متوقع يكسب ${b} ج.م، ونسبتك ${s}% = ${p} ج.م.`,
-    vbHigher:'الرقم ده أعلى من حساب الوقت، فالسعر المقترح اتبنى عليه.', vbLower:'حساب الوقت أعلى، فالسعر المقترح اتبنى على الوقت.',
-    vbOff:'لو عرفت مكسب العميل المتوقع، اكتبه في الخطوة الرابعة وهنقارن.',
+    vbHigher:'الرقم ده أعلى من حساب السوق، فالسعر المقترح اتبنى عليه.', vbLower:'حساب السوق أعلى، فالسعر المقترح اتبنى على السوق.',
+    vbOff:'لو عرفت مكسب العميل المتوقع، اكتبه في خطوة الخبرة والتفاصيل وهنقارن.',
     copyTitle:'تسعير مشروع',
     reserve:'احتياطي للمراجعات والتعديلات: لو المتوقع إن الشغل ياخد وقت أكتر، زوّد 15-20% فوق الرقم ده.',
     months:'الشهر', empty:'اختار الأول'
@@ -125,40 +148,54 @@ const T = {
     heroSub:'No guessing. Pick your field, answer a few questions, and get a number built on your time, costs, experience and the value of the work to the client.',
     s1Title:'Pick your field', s1Sub:'Each field has different service types. Pick the one that fits your work.',
     s2Title:'Project details', s2Sub:'Pick the service type, then write how many hours it will take you.',
-    s3Title:'Your monthly costs', s3Sub:'This is where your hourly rate comes from. Starting values, change them to yours.',
-    s4Title:'Difficulty, experience, client', s4Sub:'These three move the price above the project floor.',
+    s3Title:'Your experience level & project details', s3Sub:'Your experience level picks the market band we price from; difficulty and client size tune your hourly rate.',
+    s5Title:'Check the price covers your costs', s5Sub:'A final optional step: enter your monthly costs and we compare them with the suggested price. If it does not cover your costs, we raise it to the lowest price that does.',
+    gTier:'Your experience level in this field',
     hoursLabel:'How many hours will this service take you?', hoursHint:'Write the actual hours this service will take you, based on your experience and past work.', hoursRequired:'Write the number of hours first so we can continue 👆',
     lblTools:'Tools and subscriptions per month (EGP)',
     lblNet:'Internet per month (EGP)', lblSpace:'Workspace, power, desk per month (EGP)',
     lblHours:'Billable hours per month',
-    rateLabel:'Your hourly rate', rateNote:'= (tools + internet + workspace) ÷ billable hours',
-    gComplex:'Project difficulty', gExp:'Your experience in this field', gValue:'Client size / value of the work',
+    rateLabel:'Your cost hourly rate', rateNote:'= (tools + internet + workspace) ÷ billable hours',
+    gComplex:'Project difficulty', gValue:'Client size / value of the work',
     gB:'Optional: how much will the client gain from this?',
     bHint:'If you know a rough number, enter it with your fair share. This prices the work by its value to the client.',
     lblB:'Expected client gain (EGP)', lblS:'Your share of the gain (%)',
-    resPill:'Suggested price', statFloor:'Your floor (your costs)', statRate:'Market average hourly rate', statHours:'Project hours',
-    mkTitle:'Egyptian market rates in your field', mkMinLabel:'Lowest hourly rate in the market', mkAvgLabel:'Average hourly rate', mkMaxLabel:'Highest hourly rate',
-    mkProj:(h,a,lo,hi)=>`For your project (${h}h): market-average price ${a} EGP, market range ${lo} — ${hi} EGP.`,
-    mkNote:'Based on published Egyptian market rates (freelance rate guides, studio price lists, Upwork Egypt rates) — December 2026. Estimates that move with the market.',
-    mkHint:(f,lo,avg,hi)=>`In the Egyptian market, ${f} hourly rates range ${lo} — ${hi} EGP, averaging ${avg} EGP.`,
-    liCostRate:'Your hourly rate from your costs', liCostFloor:'Your project floor from your costs (hours × your rate)',
-    liMktAvg:'Market average hourly rate for your field', liMktBase:'Your project at the market average (hours × average)',
-    liCostPrice:'Your cost-based price after the factors', liMktPrice:'Market price after the factors (difficulty × experience × client)',
+    resPill:'Suggested price', statFloor:'Lowest price covering your costs', statRate:'Your effective hourly rate', statHours:'Project hours',
+    floorPending:'Not checked yet',
+    mkTitle:(f,tier)=>`${f} hourly rates in the Egyptian market for the ${tier} level`, mkAvgLabel:'Average hourly rate', mkMaxLabel:'Highest hourly rate',
+    mkProj:(h,avgP,maxP)=>`For your project (${h}h): at the market average ${avgP} EGP; at the highest hourly rate it reaches ${maxP} EGP.`,
+    mkNote:'Based on published Egyptian market rates by experience level (freelance rate guides, studio price lists, Upwork Egypt rates) — December 2026. Estimates that move with the market.',
+    mkHint:'Next you will pick your experience level, and we will pull the market hourly rate that fits it.',
+    tierAvgNote:(a)=>`Market average: ${a} EGP/h`,
+    effHourly:(h)=>`Your effective hourly rate is ${h} EGP/h`,
+    splitLine:(h,tools,net)=>`Your hourly rate of ${h} EGP includes tools & subscriptions worth ${tools} EGP/h; your net is ${net} EGP/h.`,
+    splitPending:'The tools/net split appears after the costs-check step.',
+    splitWarn:'Warning: tools & subscriptions alone eat your whole hourly rate or more — review your costs or raise your price.',
+    totalSplit:(tools,net)=>`Of the total price: tools & subscriptions ${tools} EGP, your net ${net} EGP.`,
+    floorRaised:(f)=>`The price was raised to the lowest price covering your costs (${f} EGP) because the market price was below it.`,
+    floorOk:(f)=>`The suggested price covers your costs (lowest covering price ${f} EGP).`,
+    costsBtn:'Check the price covers your costs', backToResult:'Back to the result',
+    verdictTitle:'Costs-check result',
+    vCostRate:'Your cost hourly rate', vFloor:'Lowest price covering your costs', vSuggested:'Market suggested price', vFinal:'Final price after the check',
+    liTierAvg:(tier)=>`Market average hourly rate for the ${tier} level`, liMktBase:'Your project at the market average (hours × average)',
+    liEffHourly:'Your effective hourly rate (average × difficulty × client)',
+    liToolsPerHour:'Tools & subscriptions share of the hour', liNetPerHour:'Your net per hour after tools',
+    liToolsTotal:'Tools & subscriptions share of the total price', liNetTotal:'Your net from the total price',
+    liCostRate:'Your cost hourly rate', liCostFloor:'Lowest price covering your costs (hours × cost rate)',
     floorGuard:'The suggested price never drops below the floor that covers your costs.',
     bdTitle:'How the number was built', vbTitle:'Value-based check',
-    resDisclaimer:'This is an estimate anchored to Egyptian market rates in your field, adjusted for your time, costs, experience and the value of the work to the client, and never below the floor that covers your costs. Estimates, not a final quote.',
+    resDisclaimer:'This is an estimate anchored to Egyptian market rates for your experience level, adjusted for your time, project difficulty, client size and the value of the work to the client. After the costs check, the price never drops below the lowest price covering your costs. Estimates, not a final quote.',
     copyBtn:'Copy the quote', restartBtn:'Start over', back:'Back', next:'Next', showResult:'See the price',
     footNote:'An estimating tool, not a final quote. Everything runs in your browser; nothing is stored.',
-    steps:['Field','Project','Your costs','Details','Price'],
+    steps:['Field','Project','Experience & details','Price','Your costs'],
     cur:'EGP', hours:'h', copied:'Copied ✓',
     rangeTxt:(a,b)=>`Suggested negotiating range: ${a} — ${b} EGP`,
     ctx:(f,t,h)=>`${f} · ${t} · ${h}h`,
-    liHourly:'Your hourly rate', liFloor:'Project floor (hours × hourly rate)',
-    liComplex:'After the difficulty factor', liExp:'After the experience factor', liValue:'After the client-value factor',
+    liComplex:'After the difficulty factor', liValue:'After the client-value factor',
     liValuePrice:'Price by the value to the client', liFinal:'Final suggested price',
     vbText:(b,s,p)=>`Client expects ${b} EGP; your ${s}% share = ${p} EGP.`,
-    vbHigher:'That is higher than the time-based price, so the suggestion follows it.', vbLower:'The time-based price is higher, so the suggestion follows it.',
-    vbOff:'If you know the client expected gain, enter it in step 4 and we will compare.',
+    vbHigher:'That is higher than the market-based price, so the suggestion follows it.', vbLower:'The market-based price is higher, so the suggestion follows it.',
+    vbOff:'If you know the client expected gain, enter it in the experience & details step and we will compare.',
     copyTitle:'Quote',
     reserve:'Revisions buffer: if the work may take longer than expected, add 15-20% on top.',
     months:'month', empty:'Pick first'
@@ -178,8 +215,9 @@ const S = {
   type: 0,
   hours: 0,
   complex: 1,
-  exp: 1,
+  tier: 1,
   value: 0,
+  costsChecked: false,
   tools: 3000,
   net: 500,
   space: 1500,
@@ -190,24 +228,42 @@ const S = {
 
 /* ============ MATH ============ */
 function calc() {
-  const monthly = (+S.tools || 0) + (+S.net || 0) + (+S.space || 0);
-  const sellH = Math.max(1, +S.sellHours || 1);
-  const rate = monthly / sellH;                 // user's cost hourly rate
   const hours = Math.max(0, +S.hours || 0);
-  const floor = hours * rate;                   // cost floor: never price below this
-  const mkt = marketFor();
-  const mktBase = hours * mkt.avg;              // project at market average rate
-  const mktLowP = hours * mkt.min, mktHighP = hours * mkt.max;
-  const C = COMPLEX[S.complex].v, E = EXP[S.exp].v, V = VALUE[S.value].v;
-  const mult = C * E * V;
-  const afterC = mktBase * C, afterE = afterC * E, base = afterE * V;   // market-anchored price
-  const costPrice = floor * mult;               // cost-based price with same factors
+  const mkt = marketFor();                       // chosen tier band {min,avg,max}
+  const C = COMPLEX[S.complex].v, V = VALUE[S.value].v;
+  const mult = C * V;
+  // Effective hourly rate: tier average tuned by difficulty and client size.
+  // It is INCLUSIVE of tools; the tools/net split is derived in the costs step.
+  const effHourly = mkt.avg * mult;
+  const mktBase = hours * mkt.avg;               // project at tier average, before factors
+  const mktMaxP = hours * mkt.max;               // project at the tier's highest hourly rate
+  const afterC = mktBase * C;
+  const marketPrice = hours * effHourly;         // = afterC * V
   const gain = Math.max(0, +S.gain || 0), share = Math.max(0, +S.share || 0);
   const valuePrice = gain > 0 ? gain * share / 100 : 0;
-  const raw = Math.max(base, floor, valuePrice);
+  const preFloor = Math.max(marketPrice, valuePrice);
+
+  // Costs (final optional step): cost hourly rate, floor, tools split.
+  const monthly = (+S.tools || 0) + (+S.net || 0) + (+S.space || 0);
+  const sellH = Math.max(1, +S.sellHours || 1);
+  const costRate = monthly / sellH;
+  const floor = hours * costRate;
+  const toolsPerHour = (+S.tools || 0) / sellH;
+  const netPerHour = Math.max(0, effHourly - toolsPerHour);
+  const toolsEatRate = toolsPerHour >= effHourly && effHourly > 0;
+
+  const floorRaised = S.costsChecked && floor > preFloor;
+  const raw = S.costsChecked ? Math.max(preFloor, floor) : preFloor;
   const final = round50(raw);
-  const low = Math.max(round50(final * 0.9), Math.min(round50(floor), final));
-  return { monthly, sellH, rate, hours, floor, mkt, mktBase, mktLowP, mktHighP, C, E, V, mult, afterC, afterE, base, costPrice, gain, share, valuePrice, final, low, high: round50(final * 1.1) };
+  let low = round50(final * 0.9);
+  if (S.costsChecked) low = Math.max(low, Math.min(round50(floor), final));
+  const high = round50(final * 1.1);
+  // Split the suggested total into tools share vs net (tools are per-hour × hours).
+  const toolsTotal = Math.min(final, toolsPerHour * hours);
+  const netTotal = Math.max(0, final - toolsTotal);
+  return { hours, mkt, tier: tierFor(), C, V, mult, effHourly, mktBase, mktMaxP, afterC, marketPrice,
+    gain, share, valuePrice, preFloor, monthly, sellH, costRate, floor, toolsPerHour, netPerHour,
+    toolsEatRate, floorRaised, final, low, high, toolsTotal, netTotal };
 }
 
 /* ============ STATIC TEXT ============ */
@@ -224,17 +280,19 @@ function applyLang() {
   set('s1Title', L.s1Title); set('s1Sub', L.s1Sub);
   set('s2Title', L.s2Title); set('s2Sub', L.s2Sub);
   set('s3Title', L.s3Title); set('s3Sub', L.s3Sub);
-  set('s4Title', L.s4Title); set('s4Sub', L.s4Sub);
+  set('s5Title', L.s5Title); set('s5Sub', L.s5Sub);
   set('hoursLabel', L.hoursLabel); set('hoursHint', L.hoursHint);
   set('lblTools', L.lblTools); set('lblNet', L.lblNet);
   set('lblSpace', L.lblSpace); set('lblHours', L.lblHours);
   set('rateLabel', L.rateLabel); set('rateNote', L.rateNote);
-  set('gComplex', L.gComplex); set('gExp', L.gExp); set('gValue', L.gValue);
+  set('gTier', L.gTier); set('gComplex', L.gComplex); set('gValue', L.gValue);
   set('gB', L.gB); set('bHint', L.bHint); set('lblB', L.lblB); set('lblS', L.lblS);
   set('resPill', L.resPill); set('statFloorLabel', L.statFloor);
   set('statRateLabel', L.statRate); set('statHoursLabel', L.statHours);
-  set('mkTitle', L.mkTitle); set('mkMinLabel', L.mkMinLabel);
   set('mkAvgLabel', L.mkAvgLabel); set('mkMaxLabel', L.mkMaxLabel); set('mkNote', L.mkNote);
+  set('costsBtn', L.costsBtn);
+  set('verdictTitle', L.verdictTitle); set('vCostRateLabel', L.vCostRate);
+  set('vFloorLabel', L.vFloor); set('vSuggestedLabel', L.vSuggested); set('vFinalLabel', L.vFinal);
   set('bdTitle', L.bdTitle); set('vbTitle', L.vbTitle);
   set('resDisclaimer', L.resDisclaimer);
   set('copyBtn', L.copyBtn); set('restartBtn', L.restartBtn);
@@ -248,11 +306,12 @@ function renderSteps() {
   const L = T[S.lang];
   const nav = $('stepsNav');
   nav.innerHTML = '';
-  const order = [1, 2, 3, 4, 'result'];
+  const order = STEP_ORDER;
+  const curIdx = order.indexOf(S.step);
   order.forEach((n, i) => {
     const el = document.createElement('div');
-    const done = S.step === 'result' ? true : (typeof S.step === 'number' && n !== 'result' && n < S.step);
-    el.className = 'pseg' + (S.step === n ? ' active' : '') + (done && S.step !== n ? ' done' : '');
+    const done = i < curIdx;
+    el.className = 'pseg' + (S.step === n ? ' active' : '') + (done ? ' done' : '');
     el.innerHTML = '<i></i><div class="prow"><b>0' + (i + 1) + '</b><span>' + L.steps[i] + '</span></div>';
     nav.appendChild(el);
   });
@@ -284,7 +343,7 @@ function renderTypes() {
   const mh = $('marketHint');
   if (S.field === null) { grid.innerHTML = '<p class="hint">' + t('empty') + '</p>'; if (mh) mh.textContent = ''; return; }
   const f = FIELDS[S.field];
-  if (mh) { const m = marketFor(); mh.textContent = t('mkHint')(S.lang === 'ar' ? f.ar : f.en, fmt(m.min), fmt(m.avg), fmt(m.max)); }
+  if (mh) mh.textContent = t('mkHint');
   f.types.forEach((ty, i) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -312,16 +371,51 @@ function chipRow(el, list, key) {
     el.appendChild(b);
   });
 }
+function renderTierChips() {
+  const el = $('tierRow');
+  el.innerHTML = '';
+  const bands = (S.field !== null && MARKET[FIELDS[S.field].id]) || MARKET.custom;
+  TIERS.forEach((tier, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip' + (S.tier === i ? ' sel' : '');
+    b.innerHTML = '<b>' + (S.lang === 'ar' ? tier.ar : tier.en) + '</b><small>' +
+      (S.lang === 'ar' ? tier.na : tier.ne) + ' · ' + t('tierAvgNote')(fmt(bands[tier.id].avg)) + '</small>';
+    b.onclick = () => { S.tier = i; renderChips(); updateNav(); };
+    el.appendChild(b);
+  });
+}
 function renderChips() {
+  renderTierChips();
   chipRow($('complexRow'), COMPLEX, 'complex');
-  chipRow($('expRow'), EXP, 'exp');
   chipRow($('valueRow'), VALUE, 'value');
 }
 
 /* ============ RATE BOX ============ */
 function updateRate() {
   const c = calc();
-  $('rateValue').textContent = fmt(c.rate) + ' ' + t('cur');
+  $('rateValue').textContent = fmt(c.costRate) + ' ' + t('cur');
+  updateVerdict(c);
+}
+function updateVerdict(c) {
+  c = c || calc();
+  const set = (id, val) => { const el = $(id); if (el) el.textContent = val; };
+  set('vCostRate', fmt(c.costRate) + ' ' + t('cur'));
+  set('vFloor', fmt(c.floor) + ' ' + t('cur'));
+  set('vSuggested', fmt(round50(c.preFloor)) + ' ' + t('cur'));
+  set('vFinal', fmt(c.final) + ' ' + t('cur'));
+  const note = $('verdictNote');
+  if (note) {
+    note.textContent = c.floorRaised ? t('floorRaised')(fmt(c.floor)) : t('floorOk')(fmt(c.floor));
+    note.classList.toggle('warn', !!c.floorRaised);
+  }
+  const split = $('verdictSplit');
+  if (split) {
+    split.textContent = t('splitLine')(fmt(c.effHourly), fmt(c.toolsPerHour), fmt(c.netPerHour)) +
+      ' ' + t('totalSplit')(fmt(c.toolsTotal), fmt(c.netTotal)) +
+      (c.toolsEatRate ? ' ' + t('splitWarn') : '');
+    split.classList.toggle('warn', !!c.toolsEatRate);
+  }
 }
 
 /* ============ NAV ============ */
@@ -331,7 +425,7 @@ function updateNav() {
   const nb = $('navBtns');
   nb.classList.toggle('hidden', S.step === 'result');
   back.disabled = S.step === 1;
-  next.textContent = S.step === 4 ? t('showResult') : t('next');
+  next.textContent = S.step === 3 ? t('showResult') : (S.step === 5 ? t('backToResult') : t('next'));
   let ok = true;
   if (S.step === 1) ok = S.field !== null;
   if (S.step === 2) ok = S.field !== null && (+S.hours > 0);
@@ -341,16 +435,17 @@ function updateNav() {
     hh.textContent = hoursOk ? t('hoursHint') : t('hoursRequired');
     hh.classList.toggle('warn', !hoursOk);
   }
-  if (S.step === 3) ok = (+S.sellHours > 0);
+  if (S.step === 5) ok = (+S.sellHours > 0);
   next.disabled = !ok;
 }
 
 function go(step, skipScroll) {
   S.step = step;
+  if (step === 5) S.costsChecked = true;   // opening the costs step activates floor + tools split
   document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden'));
   const target = document.querySelector('[data-panel="' + step + '"]');
   if (target) target.classList.remove('hidden');
-  if (step === 3) updateRate();
+  if (step === 5) updateRate();
   if (step === 'result') renderResult();
   renderSteps(); updateNav();
   if (!skipScroll) {
@@ -369,54 +464,85 @@ function renderResult() {
   $('resPrice').textContent = fmt(c.final);
   $('resCur').textContent = L.cur;
   $('resRange').textContent = L.rangeTxt(fmt(c.low), fmt(c.high));
-  $('statFloor').textContent = fmt(c.floor) + ' ' + L.cur;
-  $('statRate').textContent = fmt(c.mkt.avg) + ' ' + L.cur;
+  $('statFloor').textContent = S.costsChecked ? fmt(c.floor) + ' ' + L.cur : L.floorPending;
+  $('statRate').textContent = fmt(c.effHourly) + ' ' + L.cur;
   $('statHours').textContent = fmt(c.hours);
-  $('mkMin').textContent = fmt(c.mkt.min) + ' ' + L.cur;
+  const tierName = S.lang === 'ar' ? c.tier.ar : c.tier.en;
+  $('mkTitle').textContent = L.mkTitle(S.lang === 'ar' ? f.ar : f.en, tierName);
   $('mkAvg').textContent = fmt(c.mkt.avg) + ' ' + L.cur;
   $('mkMax').textContent = fmt(c.mkt.max) + ' ' + L.cur;
-  $('mkProj').textContent = L.mkProj(fmt(c.hours), fmt(c.mktBase), fmt(c.mktLowP), fmt(c.mktHighP));
+  $('mkProj').textContent = L.mkProj(fmt(c.hours), fmt(c.mktBase), fmt(c.mktMaxP));
+
+  const hs = $('hourlySplit');
+  if (hs) {
+    hs.textContent = S.costsChecked
+      ? L.splitLine(fmt(c.effHourly), fmt(c.toolsPerHour), fmt(c.netPerHour)) + ' ' + L.totalSplit(fmt(c.toolsTotal), fmt(c.netTotal)) + (c.toolsEatRate ? ' ' + L.splitWarn : '')
+      : L.effHourly(fmt(c.effHourly)) + ' — ' + L.splitPending;
+    hs.classList.toggle('warn', S.costsChecked && !!c.toolsEatRate);
+  }
+  const fn = $('floorNote');
+  if (fn) {
+    fn.textContent = !S.costsChecked ? '' : (c.floorRaised ? L.floorRaised(fmt(c.floor)) : L.floorOk(fmt(c.floor)));
+    fn.classList.toggle('hidden', !S.costsChecked);
+    fn.classList.toggle('warn', !!c.floorRaised);
+  }
 
   const rows = [
-    [L.liCostRate + ' (' + fmt(c.monthly) + ' ÷ ' + fmt(c.sellH) + ')', fmt(c.rate) + ' ' + L.cur],
-    [L.liCostFloor + ' (' + fmt(c.hours) + ' × ' + fmt(c.rate) + ')', fmt(c.floor) + ' ' + L.cur],
-    [L.liMktAvg, fmt(c.mkt.avg) + ' ' + L.cur],
+    [L.liTierAvg(tierName), fmt(c.mkt.avg) + ' ' + L.cur],
     [L.liMktBase + ' (' + fmt(c.hours) + ' × ' + fmt(c.mkt.avg) + ')', fmt(c.mktBase) + ' ' + L.cur],
     [L.liComplex + ' (×' + c.C + ')', fmt(c.afterC) + ' ' + L.cur],
-    [L.liExp + ' (×' + c.E + ')', fmt(c.afterE) + ' ' + L.cur],
-    [L.liValue + ' (×' + c.V + ')', fmt(c.base) + ' ' + L.cur],
-    [L.liCostPrice, fmt(c.costPrice) + ' ' + L.cur]
+    [L.liValue + ' (×' + c.V + ')', fmt(c.marketPrice) + ' ' + L.cur],
+    [L.liEffHourly + ' (' + fmt(c.mkt.avg) + ' × ' + c.C + ' × ' + c.V + ')', fmt(c.effHourly) + ' ' + L.cur]
   ];
   if (c.valuePrice > 0) rows.push([L.liValuePrice + ' (' + fmt(c.gain) + ' × ' + c.share + '%)', fmt(c.valuePrice) + ' ' + L.cur]);
+  if (S.costsChecked) {
+    rows.push([L.liToolsPerHour, fmt(c.toolsPerHour) + ' ' + L.cur]);
+    rows.push([L.liNetPerHour, fmt(c.netPerHour) + ' ' + L.cur]);
+    rows.push([L.liToolsTotal, fmt(c.toolsTotal) + ' ' + L.cur]);
+    rows.push([L.liNetTotal, fmt(c.netTotal) + ' ' + L.cur]);
+    rows.push([L.liCostRate + ' (' + fmt(c.monthly) + ' ÷ ' + fmt(c.sellH) + ')', fmt(c.costRate) + ' ' + L.cur]);
+    rows.push([L.liCostFloor + ' (' + fmt(c.hours) + ' × ' + fmt(c.costRate) + ')', fmt(c.floor) + ' ' + L.cur]);
+  }
   rows.push([L.liFinal, fmt(c.final) + ' ' + L.cur]);
   $('bdList').innerHTML = rows.map(r => '<li><span>' + r[0] + '</span><b>' + r[1] + '</b></li>').join('');
 
   const vb = $('valueBox');
   vb.classList.remove('hidden');
   $('vbText').textContent = c.valuePrice > 0
-    ? L.vbText(fmt(c.gain), c.share, fmt(c.valuePrice)) + ' ' + (c.valuePrice > c.base ? L.vbHigher : L.vbLower)
+    ? L.vbText(fmt(c.gain), c.share, fmt(c.valuePrice)) + ' ' + (c.valuePrice > c.marketPrice ? L.vbHigher : L.vbLower)
     : L.vbOff;
 }
 
 /* ============ COPY ============ */
-function copyQuote() {
+function buildQuoteText() {
   const L = T[S.lang];
   const c = calc();
   const f = S.field !== null ? FIELDS[S.field] : null;
   const ty = f ? f.types[S.type] : null;
+  const tierName = S.lang === 'ar' ? c.tier.ar : c.tier.en;
   const lines = [
     L.copyTitle + ': ' + (f ? (S.lang === 'ar' ? f.ar : f.en) : '') + ' - ' + (ty ? (S.lang === 'ar' ? ty.ar : ty.en) : ''),
+    (S.lang === 'ar' ? 'مستوى الخبرة' : 'Experience level') + ': ' + tierName,
     L.statHours + ': ' + fmt(c.hours),
-    L.mkMinLabel + ': ' + fmt(c.mkt.min) + ' ' + L.cur,
     L.mkAvgLabel + ': ' + fmt(c.mkt.avg) + ' ' + L.cur,
     L.mkMaxLabel + ': ' + fmt(c.mkt.max) + ' ' + L.cur,
-    L.mkProj(fmt(c.hours), fmt(c.mktBase), fmt(c.mktLowP), fmt(c.mktHighP)),
-    L.statFloor + ': ' + fmt(c.floor) + ' ' + L.cur,
-    L.resPill + ': ' + fmt(c.final) + ' ' + L.cur,
-    L.rangeTxt(fmt(c.low), fmt(c.high)),
-    L.reserve
+    L.mkProj(fmt(c.hours), fmt(c.mktBase), fmt(c.mktMaxP)),
+    L.effHourly(fmt(c.effHourly))
   ];
-  const text = lines.join('\n');
+  if (S.costsChecked) {
+    lines.push(L.splitLine(fmt(c.effHourly), fmt(c.toolsPerHour), fmt(c.netPerHour)));
+    lines.push(L.totalSplit(fmt(c.toolsTotal), fmt(c.netTotal)));
+    lines.push(L.statFloor + ': ' + fmt(c.floor) + ' ' + L.cur);
+    if (c.floorRaised) lines.push(L.floorRaised(fmt(c.floor)));
+  }
+  lines.push(L.resPill + ': ' + fmt(c.final) + ' ' + L.cur);
+  lines.push(L.rangeTxt(fmt(c.low), fmt(c.high)));
+  lines.push(L.reserve);
+  return lines.join('\n');
+}
+function copyQuote() {
+  const L = T[S.lang];
+  const text = buildQuoteText();
   const done = () => { const b = $('copyBtn'); const old = b.textContent; b.textContent = L.copied; setTimeout(() => { b.textContent = old; }, 1600); };
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(done).catch(() => fallback(text, done));
@@ -435,8 +561,17 @@ $('langBtn').onclick = () => {
   localStorage.setItem('pc_lang', S.lang);
   applyLang();
 };
-$('nextBtn').onclick = () => { if (S.step === 4) { go('result'); return; } go(S.step + 1); };
-$('backBtn').onclick = () => { if (S.step === 'result') { go(4); return; } if (S.step > 1) go(S.step - 1); };
+$('nextBtn').onclick = () => {
+  if (S.step === 3) { go('result'); return; }
+  if (S.step === 5) { go('result'); return; }
+  go(S.step + 1);
+};
+$('backBtn').onclick = () => {
+  if (S.step === 5) { go('result'); return; }
+  if (S.step === 'result') { go(3); return; }
+  if (S.step > 1) go(S.step - 1);
+};
+$('costsBtn').onclick = () => go(5);
 $('restartBtn').onclick = () => { go(1); };
 $('copyBtn').onclick = copyQuote;
 
