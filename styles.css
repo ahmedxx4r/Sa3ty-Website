@@ -228,7 +228,15 @@ html[dir="ltr"] .field,html[dir="ltr"] .opt,html[dir="ltr"] .chip{text-align:lef
 .market-hint{margin-top:10px;font-size:13px;color:var(--muted);background:var(--surface2,#f4f1ea);border:1px dashed var(--line,#e3ddd0);border-radius:10px;padding:9px 12px}
 .market-card{margin-top:18px;border:1px solid var(--line,#e3ddd0);border-radius:14px;padding:16px;background:var(--surface,#fff)}
 .market-card h3{margin:0 0 12px;font-size:15px}
-.market-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.market-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.hourly-split{margin:10px 0 0;font-size:14px;line-height:1.7;color:var(--ink,#141414)}
+.hourly-split.warn,.floor-note.warn,.verdict-note.warn,.verdict-split.warn{color:#b3261e;font-weight:600}
+.floor-note{margin:8px 0 0;font-size:13.5px;line-height:1.7}
+.verdict{margin-top:20px;border:1px solid var(--line,#e3ddd0);border-radius:14px;padding:16px;background:var(--surface,#fff)}
+.verdict h3{margin:0 0 10px;font-size:15px}
+.verdict-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.verdict-list li{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.verdict-note,.verdict-split{margin:10px 0 0;font-size:13.5px;line-height:1.7}
 .mk{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line,#e3ddd0);border-radius:12px;padding:12px}
 .mk span{font-size:12px;color:var(--muted)}
 .mk strong{font-size:18px}
