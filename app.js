@@ -220,10 +220,10 @@ const S = {
   tier: 1,
   value: 0,
   costsChecked: false,
-  tools: 3000,
-  net: 500,
-  space: 1500,
-  sellHours: 100,
+  tools: 0,
+  net: 0,
+  space: 0,
+  sellHours: 0,
   gain: 0,
   share: 10
 };
@@ -397,7 +397,7 @@ function renderChips() {
 /* ============ RATE BOX ============ */
 function updateRate() {
   const c = calc();
-  $('rateValue').textContent = fmt(c.costRate) + ' ' + t('cur');
+  $('rateValue').textContent = c.monthly > 0 ? fmt(c.costRate) + ' ' + t('cur') : '—';
   updateVerdict(c);
 }
 function updateVerdict(c) {
@@ -586,7 +586,7 @@ $('hoursInput').oninput = (e) => { S.hours = e.target.value === '' ? 0 : Math.ma
   const el = $(id);
   const saved = localStorage.getItem('pc_' + key);
   if (saved !== null && saved !== '' && !isNaN(+saved)) S[key] = +saved;
-  el.value = S[key];
+  el.value = S[key] ? S[key] : '';
   el.oninput = (e) => {
     S[key] = +e.target.value || 0;
     localStorage.setItem('pc_' + key, S[key]);
