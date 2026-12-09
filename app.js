@@ -52,6 +52,27 @@ const VALUE = [
   { v:2.0, ar:'مشروع حيوي', en:'Critical', na:'الشغل ده بيوقف عليه دخل العميل', ne:'The client income depends on it' }
 ];
 
+/* ============ EGYPT MARKET DATA (EGP/hour, Dec 2026) ============
+   Estimates from published Egyptian market sources (freelance rate guides,
+   studio price lists, Upwork Egypt rates converted at ~54 EGP/USD).
+   Full research: market-research.md in the repo. */
+const MARKET = {
+  content:  { min:300, avg:700,  max:1800 },
+  webdev:   { min:250, avg:700,  max:2000 },
+  design:   { min:250, avg:600,  max:1500 },
+  video:    { min:250, avg:600,  max:1500 },
+  social:   { min:150, avg:350,  max:800 },
+  writing:  { min:200, avg:450,  max:1200 },
+  translate:{ min:200, avg:450,  max:1200 },
+  photo:    { min:400, avg:900,  max:2000 },
+  consult:  { min:600, avg:1200, max:3000 },
+  custom:   { min:250, avg:600,  max:2000 }
+};
+function marketFor() {
+  const f = S.field !== null ? FIELDS[S.field] : null;
+  return (f && MARKET[f.id]) || MARKET.custom;
+}
+
 /* ============ I18N ============ */
 const T = {
   ar:{
@@ -71,9 +92,17 @@ const T = {
     gB:'اختياري: العميل متوقع يكسب كام من المشروع؟',
     bHint:'لو عارف رقم تقريبي، اكتبه وحدد نسبتك العادلة. الطريقة دي بتحسب السعر من قيمة الشغل عند العميل.',
     lblB:'المكسب المتوقع للعميل (ج.م)', lblS:'نسبتك من المكسب (%)',
-    resPill:'السعر المقترح', statFloor:'أقل سعر تقبله', statRate:'سعر ساعتك', statHours:'ساعات المشروع',
+    resPill:'السعر المقترح', statFloor:'أقل سعر تقبله (تكاليفك)', statRate:'متوسط سعر الساعة في السوق', statHours:'ساعات المشروع',
+    mkTitle:'أسعار السوق المصري في مجالك', mkMinLabel:'أقل سعر ساعة في السوق', mkAvgLabel:'متوسط سعر الساعة', mkMaxLabel:'أعلى سعر ساعة',
+    mkProj:(h,a,lo,hi)=>`لمشروعك (${h} ساعة): سعر السوق المتوسط ${a} ج.م، والنطاق في السوق من ${lo} إلى ${hi} ج.م.`,
+    mkNote:'بناءً على أسعار السوق المصري المنشورة (أدلة أسعار الفريلانسر، قوائم أسعار استوديوهات، وأسعار Upwork مصر) — ديسمبر 2026. أرقام تقديرية بتتغير مع السوق.',
+    mkHint:(f,lo,avg,hi)=>`في السوق المصري، سعر ساعة ${f} بيتراوح من ${lo} إلى ${hi} ج.م، والمتوسط ${avg} ج.م.`,
+    liCostRate:'سعر ساعتك بناءً على تكاليفك', liCostFloor:'أقل سعر للمشروع بناءً على تكاليفك (الساعات × سعر ساعتك)',
+    liMktAvg:'متوسط سعر الساعة في السوق لمجالك', liMktBase:'سعر مشروعك بسعر السوق المتوسط (الساعات × المتوسط)',
+    liCostPrice:'سعرك بناءً على تكاليفك بعد المعاملات', liMktPrice:'سعر السوق بعد المعاملات (الصعوبة × الخبرة × العميل)',
+    floorGuard:'السعر المقترح مش هينزل عن أقل سعر يغطي تكاليفك.',
     bdTitle:'إزاي طلع الرقم؟', vbTitle:'حساب بالقيمة عند العميل',
-    resDisclaimer:'الرقم ده تقدير مبني على معادلات تسعير الفريلانسر (وقتك + مصاريفك + خبرتك + قيمة المشروع عند العميل). الأرقام مبدئية ومش عرض سعر نهائي.',
+    resDisclaimer:'الرقم ده تقدير مبني على أسعار السوق المصري في مجالك، ومتظبط على وقتك ومصاريفك وخبرتك وقيمة المشروع عند العميل، ومش هينزل عن أقل سعر يغطي تكاليفك. الأرقام تقديرية ومش عرض سعر نهائي.',
     copyBtn:'انسخ التسعير', restartBtn:'ابدأ من جديد', back:'رجوع', next:'التالي', showResult:'شوف السعر',
     footNote:'أداة تقدير — الأرقام تقديرية وليست عرض سعر نهائي. كل الحساب بيتم في المتصفح، ومفيش أي بيانات بتتسجل.',
     steps:['المجال','المشروع','مصاريفك','التفاصيل','السعر'],
@@ -107,9 +136,17 @@ const T = {
     gB:'Optional: how much will the client gain from this?',
     bHint:'If you know a rough number, enter it with your fair share. This prices the work by its value to the client.',
     lblB:'Expected client gain (EGP)', lblS:'Your share of the gain (%)',
-    resPill:'Suggested price', statFloor:'Your floor', statRate:'Hourly rate', statHours:'Project hours',
+    resPill:'Suggested price', statFloor:'Your floor (your costs)', statRate:'Market average hourly rate', statHours:'Project hours',
+    mkTitle:'Egyptian market rates in your field', mkMinLabel:'Lowest hourly rate in the market', mkAvgLabel:'Average hourly rate', mkMaxLabel:'Highest hourly rate',
+    mkProj:(h,a,lo,hi)=>`For your project (${h}h): market-average price ${a} EGP, market range ${lo} — ${hi} EGP.`,
+    mkNote:'Based on published Egyptian market rates (freelance rate guides, studio price lists, Upwork Egypt rates) — December 2026. Estimates that move with the market.',
+    mkHint:(f,lo,avg,hi)=>`In the Egyptian market, ${f} hourly rates range ${lo} — ${hi} EGP, averaging ${avg} EGP.`,
+    liCostRate:'Your hourly rate from your costs', liCostFloor:'Your project floor from your costs (hours × your rate)',
+    liMktAvg:'Market average hourly rate for your field', liMktBase:'Your project at the market average (hours × average)',
+    liCostPrice:'Your cost-based price after the factors', liMktPrice:'Market price after the factors (difficulty × experience × client)',
+    floorGuard:'The suggested price never drops below the floor that covers your costs.',
     bdTitle:'How the number was built', vbTitle:'Value-based check',
-    resDisclaimer:'This is an estimate built on freelance pricing formulas (your time, costs, experience and the value of the work to the client). Starting numbers, not a final quote.',
+    resDisclaimer:'This is an estimate anchored to Egyptian market rates in your field, adjusted for your time, costs, experience and the value of the work to the client, and never below the floor that covers your costs. Estimates, not a final quote.',
     copyBtn:'Copy the quote', restartBtn:'Start over', back:'Back', next:'Next', showResult:'See the price',
     footNote:'An estimating tool, not a final quote. Everything runs in your browser; nothing is stored.',
     steps:['Field','Project','Your costs','Details','Price'],
@@ -155,16 +192,22 @@ const S = {
 function calc() {
   const monthly = (+S.tools || 0) + (+S.net || 0) + (+S.space || 0);
   const sellH = Math.max(1, +S.sellHours || 1);
-  const rate = monthly / sellH;
+  const rate = monthly / sellH;                 // user's cost hourly rate
   const hours = Math.max(0, +S.hours || 0);
-  const floor = hours * rate;
+  const floor = hours * rate;                   // cost floor: never price below this
+  const mkt = marketFor();
+  const mktBase = hours * mkt.avg;              // project at market average rate
+  const mktLowP = hours * mkt.min, mktHighP = hours * mkt.max;
   const C = COMPLEX[S.complex].v, E = EXP[S.exp].v, V = VALUE[S.value].v;
-  const afterC = floor * C, afterE = afterC * E, base = afterE * V;
+  const mult = C * E * V;
+  const afterC = mktBase * C, afterE = afterC * E, base = afterE * V;   // market-anchored price
+  const costPrice = floor * mult;               // cost-based price with same factors
   const gain = Math.max(0, +S.gain || 0), share = Math.max(0, +S.share || 0);
   const valuePrice = gain > 0 ? gain * share / 100 : 0;
-  const raw = Math.max(base, valuePrice);
+  const raw = Math.max(base, floor, valuePrice);
   const final = round50(raw);
-  return { monthly, sellH, rate, hours, floor, C, E, V, afterC, afterE, base, gain, share, valuePrice, final, low: round50(final * 0.9), high: round50(final * 1.1) };
+  const low = Math.max(round50(final * 0.9), Math.min(round50(floor), final));
+  return { monthly, sellH, rate, hours, floor, mkt, mktBase, mktLowP, mktHighP, C, E, V, mult, afterC, afterE, base, costPrice, gain, share, valuePrice, final, low, high: round50(final * 1.1) };
 }
 
 /* ============ STATIC TEXT ============ */
@@ -190,6 +233,8 @@ function applyLang() {
   set('gB', L.gB); set('bHint', L.bHint); set('lblB', L.lblB); set('lblS', L.lblS);
   set('resPill', L.resPill); set('statFloorLabel', L.statFloor);
   set('statRateLabel', L.statRate); set('statHoursLabel', L.statHours);
+  set('mkTitle', L.mkTitle); set('mkMinLabel', L.mkMinLabel);
+  set('mkAvgLabel', L.mkAvgLabel); set('mkMaxLabel', L.mkMaxLabel); set('mkNote', L.mkNote);
   set('bdTitle', L.bdTitle); set('vbTitle', L.vbTitle);
   set('resDisclaimer', L.resDisclaimer);
   set('copyBtn', L.copyBtn); set('restartBtn', L.restartBtn);
@@ -236,8 +281,10 @@ function renderFields() {
 function renderTypes() {
   const grid = $('typeGrid');
   grid.innerHTML = '';
-  if (S.field === null) { grid.innerHTML = '<p class="hint">' + t('empty') + '</p>'; return; }
+  const mh = $('marketHint');
+  if (S.field === null) { grid.innerHTML = '<p class="hint">' + t('empty') + '</p>'; if (mh) mh.textContent = ''; return; }
   const f = FIELDS[S.field];
+  if (mh) { const m = marketFor(); mh.textContent = t('mkHint')(S.lang === 'ar' ? f.ar : f.en, fmt(m.min), fmt(m.avg), fmt(m.max)); }
   f.types.forEach((ty, i) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -323,15 +370,22 @@ function renderResult() {
   $('resCur').textContent = L.cur;
   $('resRange').textContent = L.rangeTxt(fmt(c.low), fmt(c.high));
   $('statFloor').textContent = fmt(c.floor) + ' ' + L.cur;
-  $('statRate').textContent = fmt(c.rate) + ' ' + L.cur;
+  $('statRate').textContent = fmt(c.mkt.avg) + ' ' + L.cur;
   $('statHours').textContent = fmt(c.hours);
+  $('mkMin').textContent = fmt(c.mkt.min) + ' ' + L.cur;
+  $('mkAvg').textContent = fmt(c.mkt.avg) + ' ' + L.cur;
+  $('mkMax').textContent = fmt(c.mkt.max) + ' ' + L.cur;
+  $('mkProj').textContent = L.mkProj(fmt(c.hours), fmt(c.mktBase), fmt(c.mktLowP), fmt(c.mktHighP));
 
   const rows = [
-    [L.liHourly + ' (' + fmt(c.monthly) + ' ÷ ' + fmt(c.sellH) + ')', fmt(c.rate) + ' ' + L.cur],
-    [L.liFloor + ' (' + fmt(c.hours) + ' × ' + fmt(c.rate) + ')', fmt(c.floor) + ' ' + L.cur],
+    [L.liCostRate + ' (' + fmt(c.monthly) + ' ÷ ' + fmt(c.sellH) + ')', fmt(c.rate) + ' ' + L.cur],
+    [L.liCostFloor + ' (' + fmt(c.hours) + ' × ' + fmt(c.rate) + ')', fmt(c.floor) + ' ' + L.cur],
+    [L.liMktAvg, fmt(c.mkt.avg) + ' ' + L.cur],
+    [L.liMktBase + ' (' + fmt(c.hours) + ' × ' + fmt(c.mkt.avg) + ')', fmt(c.mktBase) + ' ' + L.cur],
     [L.liComplex + ' (×' + c.C + ')', fmt(c.afterC) + ' ' + L.cur],
     [L.liExp + ' (×' + c.E + ')', fmt(c.afterE) + ' ' + L.cur],
-    [L.liValue + ' (×' + c.V + ')', fmt(c.base) + ' ' + L.cur]
+    [L.liValue + ' (×' + c.V + ')', fmt(c.base) + ' ' + L.cur],
+    [L.liCostPrice, fmt(c.costPrice) + ' ' + L.cur]
   ];
   if (c.valuePrice > 0) rows.push([L.liValuePrice + ' (' + fmt(c.gain) + ' × ' + c.share + '%)', fmt(c.valuePrice) + ' ' + L.cur]);
   rows.push([L.liFinal, fmt(c.final) + ' ' + L.cur]);
@@ -353,7 +407,10 @@ function copyQuote() {
   const lines = [
     L.copyTitle + ': ' + (f ? (S.lang === 'ar' ? f.ar : f.en) : '') + ' - ' + (ty ? (S.lang === 'ar' ? ty.ar : ty.en) : ''),
     L.statHours + ': ' + fmt(c.hours),
-    L.statRate + ': ' + fmt(c.rate) + ' ' + L.cur,
+    L.mkMinLabel + ': ' + fmt(c.mkt.min) + ' ' + L.cur,
+    L.mkAvgLabel + ': ' + fmt(c.mkt.avg) + ' ' + L.cur,
+    L.mkMaxLabel + ': ' + fmt(c.mkt.max) + ' ' + L.cur,
+    L.mkProj(fmt(c.hours), fmt(c.mktBase), fmt(c.mktLowP), fmt(c.mktHighP)),
     L.statFloor + ': ' + fmt(c.floor) + ' ' + L.cur,
     L.resPill + ': ' + fmt(c.final) + ' ' + L.cur,
     L.rangeTxt(fmt(c.low), fmt(c.high)),
