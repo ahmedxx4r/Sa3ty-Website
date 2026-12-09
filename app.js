@@ -85,8 +85,8 @@ const STEP_ORDER = [1, 2, 3, 'result', 5];
 /* ============ I18N ============ */
 const T = {
   ar:{
-    brand:'تسعير', topTag:'سعّر خدمتك بثقة', kicker:'للمستقلين والفريلانسرز',
-    heroTitle:'اعرف سعر شغلك <span>قبل ما تتفق</span>',
+    brand:'ساعتي', topTag:'سعّر ساعتك بثقة', kicker:'للمستقلين والفريلانسرز',
+    heroTitle:'اعرف سعر ساعتك <span>قبل ما تتفق</span>',
     heroSub:'مش تخمين. اختار مجالك، جاوب على كام سؤال، واطلع برقم مبني على وقتك ومصاريفك وخبرتك وقيمة المشروع عند العميل.',
     s1Title:'اختار مجالك', s1Sub:'كل مجال له أنواع خدمات مختلفة، اختار اللي يناسب شغلك.',
     s2Title:'تفاصيل المشروع', s2Sub:'اختار نوع الخدمة، واكتب هتاخد منك كام ساعة',
@@ -129,6 +129,7 @@ const T = {
     resDisclaimer:'الرقم ده تقدير مبني على أسعار السوق المصري لمستوى خبرتك، ومتظبط على وقتك وصعوبة المشروع وحجم العميل وقيمة المشروع عنده. بعد خطوة التكاليف، السعر مش هينزل عن أقل سعر يغطي تكاليفك. الأرقام تقديرية ومش عرض سعر نهائي.',
     copyBtn:'انسخ التسعير', restartBtn:'ابدأ من جديد', back:'رجوع', next:'التالي', showResult:'شوف السعر',
     footNote:'أداة تقدير — الأرقام تقديرية وليست عرض سعر نهائي. كل الحساب بيتم في المتصفح، ومفيش أي بيانات بتتسجل.',
+    heroCta:'احسب سعر ساعتك دلوقتي', heroNote:'مجانًا • من غير تسجيل • النتيجة في دقيقة', heroChips:['📊 مبني على السوق المصري','🎯 حسب مستوى خبرتك','🧾 بيغطي تكاليفك'], footBrand:'ساعتي — سعّر ساعتك بثقة',
     steps:['المجال','المشروع','الخبرة والتفاصيل','السعر','تكاليفك'],
     cur:'ج.م', hours:'ساعة', copied:'اتنسخ ✓',
     rangeTxt:(a,b)=>`نطاق تفاوض مقترح: ${a} — ${b} ج.م`,
@@ -138,13 +139,13 @@ const T = {
     vbText:(b,s,p)=>`العميل متوقع يكسب ${b} ج.م، ونسبتك ${s}% = ${p} ج.م.`,
     vbHigher:'الرقم ده أعلى من حساب السوق، فالسعر المقترح اتبنى عليه.', vbLower:'حساب السوق أعلى، فالسعر المقترح اتبنى على السوق.',
     vbOff:'لو عرفت مكسب العميل المتوقع، اكتبه في خطوة الخبرة والتفاصيل وهنقارن.',
-    copyTitle:'تسعير مشروع',
+    copyTitle:'عرض سعر — ساعتي',
     reserve:'احتياطي للمراجعات والتعديلات: لو المتوقع إن الشغل ياخد وقت أكتر، زوّد 15-20% فوق الرقم ده.',
     months:'الشهر', empty:'اختار الأول'
   },
   en:{
-    brand:"Tas'eer", topTag:'Price your service with confidence', kicker:'For freelancers',
-    heroTitle:'Know your price <span>before you agree</span>',
+    brand:"Sa3ty", topTag:'Price your hour with confidence', kicker:'For freelancers',
+    heroTitle:'Know your hourly rate <span>before you agree</span>',
     heroSub:'No guessing. Pick your field, answer a few questions, and get a number built on your time, costs, experience and the value of the work to the client.',
     s1Title:'Pick your field', s1Sub:'Each field has different service types. Pick the one that fits your work.',
     s2Title:'Project details', s2Sub:'Pick the service type, then write how many hours it will take you.',
@@ -187,6 +188,7 @@ const T = {
     resDisclaimer:'This is an estimate anchored to Egyptian market rates for your experience level, adjusted for your time, project difficulty, client size and the value of the work to the client. After the costs check, the price never drops below the lowest price covering your costs. Estimates, not a final quote.',
     copyBtn:'Copy the quote', restartBtn:'Start over', back:'Back', next:'Next', showResult:'See the price',
     footNote:'An estimating tool, not a final quote. Everything runs in your browser; nothing is stored.',
+    heroCta:'Calculate your hourly rate now', heroNote:'Free • No sign-up • Result in a minute', heroChips:['📊 Based on the Egyptian market','🎯 By your experience level','🧾 Covers your costs'], footBrand:'Sa3ty — Price your hour with confidence',
     steps:['Field','Project','Experience & details','Price','Your costs'],
     cur:'EGP', hours:'h', copied:'Copied ✓',
     rangeTxt:(a,b)=>`Suggested negotiating range: ${a} — ${b} EGP`,
@@ -196,7 +198,7 @@ const T = {
     vbText:(b,s,p)=>`Client expects ${b} EGP; your ${s}% share = ${p} EGP.`,
     vbHigher:'That is higher than the market-based price, so the suggestion follows it.', vbLower:'The market-based price is higher, so the suggestion follows it.',
     vbOff:'If you know the client expected gain, enter it in the experience & details step and we will compare.',
-    copyTitle:'Quote',
+    copyTitle:'Quote — Sa3ty',
     reserve:'Revisions buffer: if the work may take longer than expected, add 15-20% on top.',
     months:'month', empty:'Pick first'
   }
@@ -274,7 +276,7 @@ function applyLang() {
   $('langBtn').textContent = S.lang === 'ar' ? 'EN' : 'عربي';
   const set = (id, val) => { const el = $(id); if (el) el.textContent = val; };
   set('brandName', L.brand); set('topTag', L.topTag); set('heroKicker', L.kicker);
-  document.title = S.lang === 'ar' ? 'تسعير — سعّر خدمتك بثقة' : "Tas'eer — Price your service with confidence";
+  document.title = S.lang === 'ar' ? 'ساعتي — سعّر ساعتك بثقة' : 'Sa3ty — Price your hour with confidence';
   $('heroTitle').innerHTML = L.heroTitle;
   set('heroSub', L.heroSub);
   set('s1Title', L.s1Title); set('s1Sub', L.s1Sub);
@@ -296,7 +298,8 @@ function applyLang() {
   set('bdTitle', L.bdTitle); set('vbTitle', L.vbTitle);
   set('resDisclaimer', L.resDisclaimer);
   set('copyBtn', L.copyBtn); set('restartBtn', L.restartBtn);
-  set('backBtn', L.back); set('footNote', L.footNote);
+  set('backBtn', L.back); set('footNote', L.footNote); set('heroCta', L.heroCta); set('heroNote', L.heroNote); set('footBrand', L.footBrand);
+  var hc=$('heroChips'); if(hc&&L.heroChips) hc.innerHTML=L.heroChips.map(function(c){return '<li>'+c+'</li>';}).join('');
   renderSteps(); renderFields(); renderTypes(); renderChips(); updateRate(); updateNav();
   if (S.step === 'result') renderResult();
 }
