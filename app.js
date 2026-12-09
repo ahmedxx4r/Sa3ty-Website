@@ -96,7 +96,7 @@ const T = {
     hoursLabel:'الخدمة دي هتاخد منك كام ساعة؟', hoursHint:'اكتب عدد الساعات اللي الخدمة هتاخدها منك فعليًا، على حسب خبرتك وشغلك اللي فات.', hoursRequired:'اكتب عدد الساعات الأول عشان نكمل 👆',
     lblTools:'تكلفة الأدوات والاشتراكات شهريًا (ج.م)',
     lblNet:'الإنترنت شهريًا (ج.م)', lblSpace:'المكتب/الكهربا/مكان الشغل شهريًا (ج.م)',
-    lblHours:'ساعات شغل فعلية في الشهر (اللي بتتحاسب عليها)',
+    lblHours:'ساعات الشغل اللي بتبيعها فعليًا في الشهر', lblHoursHint:'مش كل وقت قعدتك على المكتب بيتباع — اكتب بس الساعات اللي بتشتغلها بإيدك على مشاريع العملاء وبتتحاسب عليها. مثال: بتقعد 200 ساعة في الشهر واللي بيتباع منهم 100 ← اكتب 100',
     rateLabel:'سعر ساعة تكاليفك', rateNote:'= (الأدوات + الإنترنت + المكان) ÷ ساعات الشغل الفعلية',
     gComplex:'صعوبة المشروع', gValue:'حجم العميل / قيمة المشروع عنده',
     gB:'اختياري: العميل متوقع يكسب كام من المشروع؟',
@@ -155,7 +155,7 @@ const T = {
     hoursLabel:'How many hours will this service take you?', hoursHint:'Write the actual hours this service will take you, based on your experience and past work.', hoursRequired:'Write the number of hours first so we can continue 👆',
     lblTools:'Tools and subscriptions per month (EGP)',
     lblNet:'Internet per month (EGP)', lblSpace:'Workspace, power, desk per month (EGP)',
-    lblHours:'Billable hours per month',
+    lblHours:'Hours you actually sell per month', lblHoursHint:'Not all desk time is billable — count only the hours you spend hands-on on client projects. Example: 200 desk hours a month, 100 of them billable → enter 100',
     rateLabel:'Your cost hourly rate', rateNote:'= (tools + internet + workspace) ÷ billable hours',
     gComplex:'Project difficulty', gValue:'Client size / value of the work',
     gB:'Optional: how much will the client gain from this?',
@@ -285,7 +285,7 @@ function applyLang() {
   set('s5Title', L.s5Title); set('s5Sub', L.s5Sub);
   set('hoursLabel', L.hoursLabel); set('hoursHint', L.hoursHint);
   set('lblTools', L.lblTools); set('lblNet', L.lblNet);
-  set('lblSpace', L.lblSpace); set('lblHours', L.lblHours);
+  set('lblSpace', L.lblSpace); set('lblHours', L.lblHours); set('lblHoursHint', L.lblHoursHint);
   set('rateLabel', L.rateLabel); set('rateNote', L.rateNote);
   set('gTier', L.gTier); set('gComplex', L.gComplex); set('gValue', L.gValue);
   set('gB', L.gB); set('bHint', L.bHint); set('lblB', L.lblB); set('lblS', L.lblS);
