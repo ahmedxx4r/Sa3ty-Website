@@ -68,48 +68,19 @@
       <p class="market-hint" id="marketHint"></p>
     </div>
 
+
     <div class="panel hidden" data-panel="3">
       <div class="panel-head">
         <span class="step-num">03</span>
         <div>
-          <h2 id="s3Title">مصاريفك الشهرية</h2>
-          <p id="s3Sub">من هنا بنطلع سعر ساعة شغلك. القيم دي مبدئية، غيّرها بأرقامك.</p>
+          <h2 id="s3Title">مستوى خبرتك وتفاصيل المشروع</h2>
+          <p id="s3Sub">مستوى الخبرة بيحدد نطاق سعر السوق اللي هنحسب عليه، والصعوبة وحجم العميل بيظبطوا سعر ساعتك.</p>
         </div>
       </div>
-      <div class="inputs-grid">
-        <label class="inp">
-          <span id="lblTools">تكلفة الأدوات والاشتراكات شهريًا (ج.م)</span>
-          <input id="inTools" type="number" min="0" step="100" value="3000" inputmode="numeric">
-        </label>
-        <label class="inp">
-          <span id="lblNet">الإنترنت شهريًا (ج.م)</span>
-          <input id="inNet" type="number" min="0" step="50" value="500" inputmode="numeric">
-        </label>
-        <label class="inp">
-          <span id="lblSpace">المكتب/الكهربا/مكان الشغل شهريًا (ج.م)</span>
-          <input id="inSpace" type="number" min="0" step="100" value="1500" inputmode="numeric">
-        </label>
-        <label class="inp wide">
-          <span id="lblHours">ساعات شغل فعلية في الشهر (اللي بتتحاسب عليها)</span>
-          <input id="inSellHours" type="number" min="10" max="400" step="5" value="100" inputmode="numeric">
-        </label>
-      </div>
-      <div class="rate-box">
-        <div>
-          <span class="rate-label" id="rateLabel">سعر ساعتك</span>
-          <strong class="rate-value" id="rateValue">50 ج.م</strong>
-        </div>
-        <p class="rate-note" id="rateNote">= (الأدوات + الإنترنت + المكان) ÷ ساعات الشغل الفعلية</p>
-      </div>
-    </div>
 
-    <div class="panel hidden" data-panel="4">
-      <div class="panel-head">
-        <span class="step-num">04</span>
-        <div>
-          <h2 id="s4Title">الصعوبة والخبرة والعميل</h2>
-          <p id="s4Sub">التلاتة دول بيرفعوا أو بيقللوا السعر فوق أقل سعر للمشروع.</p>
-        </div>
+      <div class="group">
+        <h3 id="gTier">مستوى خبرتك في المجال ده</h3>
+        <div class="chip-row" id="tierRow"></div>
       </div>
 
       <div class="group">
@@ -117,10 +88,6 @@
         <div class="chip-row" id="complexRow"></div>
       </div>
 
-      <div class="group">
-        <h3 id="gExp">خبرتك في المجال ده</h3>
-        <div class="chip-row" id="expRow"></div>
-      </div>
 
       <div class="group">
         <h3 id="gValue">حجم العميل / قيمة المشروع عنده</h3>
@@ -153,14 +120,16 @@
         <span class="currency" id="resCur">ج.م</span>
       </div>
       <p class="price-range" id="resRange"></p>
+      <p class="hourly-split" id="hourlySplit"></p>
+      <p class="floor-note hidden" id="floorNote"></p>
 
       <div class="stat-row">
         <div class="stat">
-          <span id="statFloorLabel">أقل سعر تقبله</span>
+          <span id="statFloorLabel">أقل سعر يغطي تكاليفك</span>
           <strong id="statFloor">—</strong>
         </div>
         <div class="stat">
-          <span id="statRateLabel">سعر ساعتك</span>
+          <span id="statRateLabel">سعر ساعتك الفعلي</span>
           <strong id="statRate">—</strong>
         </div>
         <div class="stat">
@@ -170,9 +139,8 @@
       </div>
 
       <div class="market-card" id="marketCard">
-        <h3 id="mkTitle">أسعار السوق المصري في مجالك</h3>
+        <h3 id="mkTitle">سعر ساعة السوق المصري لمستوى خبرتك</h3>
         <div class="market-grid">
-          <div class="mk"><span id="mkMinLabel">أقل سعر ساعة في السوق</span><strong id="mkMin">—</strong></div>
           <div class="mk hot"><span id="mkAvgLabel">متوسط سعر الساعة</span><strong id="mkAvg">—</strong></div>
           <div class="mk"><span id="mkMaxLabel">أعلى سعر ساعة</span><strong id="mkMax">—</strong></div>
         </div>
@@ -194,10 +162,56 @@
 
       <div class="result-actions">
         <button type="button" class="btn primary" id="copyBtn">انسخ التسعير</button>
+        <button type="button" class="btn" id="costsBtn">تأكد إن السعر بيغطي تكاليفك</button>
         <button type="button" class="btn" id="restartBtn">ابدأ من جديد</button>
       </div>
     </div>
 
+    <div class="panel hidden" data-panel="5">
+      <div class="panel-head">
+        <span class="step-num">05</span>
+        <div>
+          <h2 id="s5Title">تأكد إن السعر بيغطي تكاليفك</h2>
+          <p id="s5Sub">خطوة أخيرة اختيارية: اكتب مصاريفك الشهرية وهنقارنها بالسعر المقترح. لو السعر مش بيغطي تكاليفك، هنرفعه لأقل سعر يغطيها.</p>
+        </div>
+      </div>
+      <div class="inputs-grid">
+        <label class="inp">
+          <span id="lblTools">تكلفة الأدوات والاشتراكات شهريًا (ج.م)</span>
+          <input id="inTools" type="number" min="0" step="100" value="3000" inputmode="numeric">
+        </label>
+        <label class="inp">
+          <span id="lblNet">الإنترنت شهريًا (ج.م)</span>
+          <input id="inNet" type="number" min="0" step="50" value="500" inputmode="numeric">
+        </label>
+        <label class="inp">
+          <span id="lblSpace">المكتب/الكهربا/مكان الشغل شهريًا (ج.م)</span>
+          <input id="inSpace" type="number" min="0" step="100" value="1500" inputmode="numeric">
+        </label>
+        <label class="inp wide">
+          <span id="lblHours">ساعات شغل فعلية في الشهر (اللي بتتحاسب عليها)</span>
+          <input id="inSellHours" type="number" min="10" max="400" step="5" value="100" inputmode="numeric">
+        </label>
+      </div>
+      <div class="rate-box">
+        <div>
+          <span class="rate-label" id="rateLabel">سعر ساعة تكاليفك</span>
+          <strong class="rate-value" id="rateValue">50 ج.م</strong>
+        </div>
+        <p class="rate-note" id="rateNote">= (الأدوات + الإنترنت + المكان) ÷ ساعات الشغل الفعلية</p>
+      </div>
+      <div class="verdict" id="verdictBox">
+        <h3 id="verdictTitle">نتيجة التأكد من التكاليف</h3>
+        <ul class="verdict-list">
+          <li><span id="vCostRateLabel">سعر ساعة تكاليفك</span><b id="vCostRate">—</b></li>
+          <li><span id="vFloorLabel">أقل سعر يغطي تكاليفك</span><b id="vFloor">—</b></li>
+          <li><span id="vSuggestedLabel">السعر المقترح من السوق</span><b id="vSuggested">—</b></li>
+          <li><span id="vFinalLabel">السعر النهائي بعد التأكد</span><b id="vFinal">—</b></li>
+        </ul>
+        <p class="verdict-note" id="verdictNote"></p>
+        <p class="verdict-split" id="verdictSplit"></p>
+      </div>
+    </div>
   </section>
 
   <div class="nav-btns" id="navBtns">
