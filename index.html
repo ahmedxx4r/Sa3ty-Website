@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تسعير — حاسبة أسعار الفريلانسر</title>
+<meta name="description" content="احسب سعر شغلك كمستقل: اختار مجالك، حدد تفاصيل المشروع، واعرف أقل سعر تقبله والسعر اللي تطلبه.">
+<meta name="theme-color" content="#FBFAF7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141414'/%3E%3Ctext x='32' y='45' font-family='Arial' font-size='34' font-weight='bold' fill='%23fff' text-anchor='middle'%3E%D8%AA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="bar">
+  <div class="bar-in">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">ت</span>
+      <span class="brand-txt">
+        <b id="brandName">تسعير</b>
+        <i id="topTag">حاسبة أسعار الفريلانسر</i>
+      </span>
+    </div>
+    <button class="lang" id="langBtn" type="button">EN</button>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <span class="eyebrow" id="heroKicker">للمستقلين والفريلانسرز</span>
+    <h1 id="heroTitle">اعرف سعر شغلك <span>قبل ما تتفق</span></h1>
+    <p id="heroSub">مش تخمين. اختار مجالك، جاوب على كام سؤال، واطلع برقم مبني على وقتك ومصاريفك وخبرتك وقيمة المشروع عند العميل.</p>
+  </section>
+
+  <div class="progress" id="stepsNav" aria-label="steps"></div>
+
+  <section class="wizard">
+
+    <div class="panel" data-panel="1">
+      <div class="panel-head">
+        <span class="step-num">01</span>
+        <div>
+          <h2 id="s1Title">اختار مجالك</h2>
+          <p id="s1Sub">كل مجال له أنواع خدمات مختلفة، اختار اللي يناسب شغلك.</p>
+        </div>
+      </div>
+      <div class="field-grid" id="fieldGrid"></div>
+    </div>
+
+    <div class="panel hidden" data-panel="2">
+      <div class="panel-head">
+        <span class="step-num">02</span>
+        <div>
+          <h2 id="s2Title">تفاصيل المشروع</h2>
+          <p id="s2Sub">اختار نوع الخدمة، واكتب هتاخد منك كام ساعة</p>
+        </div>
+      </div>
+      <div class="opt-grid" id="typeGrid"></div>
+      <div class="hours-row">
+        <label class="field-label" for="hoursInput" id="hoursLabel">الخدمة دي هتاخد منك كام ساعة؟</label>
+        <div class="hours-ctrl">
+          <button type="button" class="round" id="hoursMinus" aria-label="minus">−</button>
+          <input id="hoursInput" type="number" min="0" max="2000" step="1" value="" placeholder="0" inputmode="numeric">
+          <button type="button" class="round" id="hoursPlus" aria-label="plus">+</button>
+        </div>
+      </div>
+      <p class="hint" id="hoursHint"></p>
+    </div>
+
+    <div class="panel hidden" data-panel="3">
+      <div class="panel-head">
+        <span class="step-num">03</span>
+        <div>
+          <h2 id="s3Title">مصاريفك الشهرية</h2>
+          <p id="s3Sub">من هنا بنطلع سعر ساعة شغلك. القيم دي مبدئية، غيّرها بأرقامك.</p>
+        </div>
+      </div>
+      <div class="inputs-grid">
+        <label class="inp">
+          <span id="lblTools">تكلفة الأدوات والاشتراكات شهريًا (ج.م)</span>
+          <input id="inTools" type="number" min="0" step="100" value="3000" inputmode="numeric">
+        </label>
+        <label class="inp">
+          <span id="lblNet">الإنترنت شهريًا (ج.م)</span>
+          <input id="inNet" type="number" min="0" step="50" value="500" inputmode="numeric">
+        </label>
+        <label class="inp">
+          <span id="lblSpace">المكتب/الكهربا/مكان الشغل شهريًا (ج.م)</span>
+          <input id="inSpace" type="number" min="0" step="100" value="1500" inputmode="numeric">
+        </label>
+        <label class="inp wide">
+          <span id="lblHours">ساعات شغل فعلية في الشهر (اللي بتتحاسب عليها)</span>
+          <input id="inSellHours" type="number" min="10" max="400" step="5" value="100" inputmode="numeric">
+        </label>
+      </div>
+      <div class="rate-box">
+        <div>
+          <span class="rate-label" id="rateLabel">سعر ساعتك</span>
+          <strong class="rate-value" id="rateValue">50 ج.م</strong>
+        </div>
+        <p class="rate-note" id="rateNote">= (الأدوات + الإنترنت + المكان) ÷ ساعات الشغل الفعلية</p>
+      </div>
+    </div>
+
+    <div class="panel hidden" data-panel="4">
+      <div class="panel-head">
+        <span class="step-num">04</span>
+        <div>
+          <h2 id="s4Title">الصعوبة والخبرة والعميل</h2>
+          <p id="s4Sub">التلاتة دول بيرفعوا أو بيقللوا السعر فوق أقل سعر للمشروع.</p>
+        </div>
+      </div>
+
+      <div class="group">
+        <h3 id="gComplex">صعوبة المشروع</h3>
+        <div class="chip-row" id="complexRow"></div>
+      </div>
+
+      <div class="group">
+        <h3 id="gExp">خبرتك في المجال ده</h3>
+        <div class="chip-row" id="expRow"></div>
+      </div>
+
+      <div class="group">
+        <h3 id="gValue">حجم العميل / قيمة المشروع عنده</h3>
+        <div class="chip-row" id="valueRow"></div>
+      </div>
+
+      <div class="group">
+        <h3 id="gB">اختياري: العميل متوقع يكسب كام من المشروع؟</h3>
+        <p class="hint" id="bHint">لو عارف رقم تقريبي، اكتبه وحدد نسبتك العادلة. الطريقة دي بتحسب السعر من قيمة الشغل عند العميل.</p>
+        <div class="inputs-grid tight">
+          <label class="inp">
+            <span id="lblB">المكسب المتوقع للعميل (ج.م)</span>
+            <input id="inGain" type="number" min="0" step="1000" value="0" inputmode="numeric">
+          </label>
+          <label class="inp">
+            <span id="lblS">نسبتك من المكسب (%)</span>
+            <input id="inShare" type="number" min="1" max="50" step="1" value="10" inputmode="numeric">
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel result hidden" data-panel="result">
+      <div class="result-head">
+        <span class="pill" id="resPill">السعر المقترح</span>
+        <span class="result-context" id="resContext"></span>
+      </div>
+      <div class="price-block">
+        <strong class="price" id="resPrice">4,875</strong>
+        <span class="currency" id="resCur">ج.م</span>
+      </div>
+      <p class="price-range" id="resRange"></p>
+
+      <div class="stat-row">
+        <div class="stat">
+          <span id="statFloorLabel">أقل سعر تقبله</span>
+          <strong id="statFloor">—</strong>
+        </div>
+        <div class="stat">
+          <span id="statRateLabel">سعر ساعتك</span>
+          <strong id="statRate">—</strong>
+        </div>
+        <div class="stat">
+          <span id="statHoursLabel">ساعات المشروع</span>
+          <strong id="statHours">—</strong>
+        </div>
+      </div>
+
+      <div class="breakdown">
+        <h3 id="bdTitle">إزاي طلع الرقم؟</h3>
+        <ul id="bdList"></ul>
+      </div>
+
+      <div class="valuebox hidden" id="valueBox">
+        <h3 id="vbTitle">حساب بالقيمة عند العميل</h3>
+        <p id="vbText"></p>
+      </div>
+
+      <p class="disclaimer" id="resDisclaimer"></p>
+
+      <div class="result-actions">
+        <button type="button" class="btn primary" id="copyBtn">انسخ التسعير</button>
+        <button type="button" class="btn" id="restartBtn">ابدأ من جديد</button>
+      </div>
+    </div>
+
+  </section>
+
+  <div class="nav-btns" id="navBtns">
+    <button type="button" class="btn" id="backBtn">رجوع</button>
+    <button type="button" class="btn primary" id="nextBtn">التالي</button>
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <span id="footNote">الحاسبة أداة تقدير، مش عرض سعر نهائي. الأرقام مبنية على معادلات تسعير الفري لانسر.</span>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
