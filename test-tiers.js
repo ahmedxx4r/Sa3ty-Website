@@ -132,10 +132,13 @@ ok('dark theme styles in CSS', /\[data-theme="dark"\]/.test(css) && /--bg:#0B122
 ok('theme toggle button in HTML', /id="themeBtn"/.test(html) && /الوضع الليلي/.test(html));
 ok('theme persists via localStorage + system default', /sa3ty-theme/.test(html) && /prefers-color-scheme: dark/.test(html));
 
-/* ===== Tier cards: price only, no «متوسط السوق» label ===== */
-ok('tier card note is price only (AR)', run(`T.ar.tierAvgNote('400')`) === '400 ج.م/ساعة', run(`T.ar.tierAvgNote('400')`));
-ok('tier card note is price only (EN)', run(`T.en.tierAvgNote('400')`) === '400 EGP/h', run(`T.en.tierAvgNote('400')`));
-ok('no market-average label in tierAvgNote source', !/tierAvgNote:\(a\)=>`[^`]*(متوسط السوق|Market average)/.test(src));
+/* ===== Tier cards: NO price at all — price appears only in the result step ===== */
+ok('tierAvgNote removed from source', !/tierAvgNote/.test(src));
+const tierBtns = els['tierRow'].children.slice(-3);
+ok('tier cards rendered (3)', tierBtns.length === 3, tierBtns.length);
+ok('tier cards show name + description only, no price', tierBtns.every(b => /<b>.+<\/b><small>.+<\/small>/.test(b.innerHTML) && !/ج\.م\/ساعة|EGP\/h|متوسط السوق|Market average|\d/.test(b.innerHTML)), tierBtns.map(b=>b.innerHTML).join(' | '));
+ok('result still shows effective hourly (AR)', run(`T.ar.effHourly('700')`).includes('700 ج.م/ساعة'), run(`T.ar.effHourly('700')`));
+ok('result still shows effective hourly (EN)', run(`T.en.effHourly('700')`).includes('700 EGP/h'), run(`T.en.effHourly('700')`));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
