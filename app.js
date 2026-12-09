@@ -129,6 +129,7 @@ const T = {
     copyBtn:'انسخ التسعير', restartBtn:'ابدأ من جديد', back:'رجوع', next:'التالي', showResult:'شوف السعر',
     footNote:'أداة تقدير — الأرقام تقديرية وليست عرض سعر نهائي. كل الحساب بيتم في المتصفح، ومفيش أي بيانات بتتسجل.',
     heroCta:'احسب سعر ساعتك دلوقتي', heroNote:'مجانًا • من غير تسجيل • النتيجة في دقيقة', heroChips:['📊 مبني على السوق المصري','🎯 حسب مستوى خبرتك','🧾 بيغطي تكاليفك'], footBrand:'ساعتي — سعّر ساعتك بثقة',
+    nxTitle:'من Nexlova', nxSub:'تابعنا واعرف منتجاتنا الذكية للبيزنس', nxFb:'صفحة فيسبوك', nxWeb:'الموقع الرسمي',
     steps:['المجال','المشروع','الخبرة والتفاصيل','السعر','تكاليفك'],
     cur:'ج.م', hours:'ساعة', copied:'اتنسخ ✓',
     rangeTxt:(a,b)=>`نطاق تفاوض مقترح: ${a} — ${b} ج.م`,
@@ -187,6 +188,7 @@ const T = {
     copyBtn:'Copy the quote', restartBtn:'Start over', back:'Back', next:'Next', showResult:'See the price',
     footNote:'An estimating tool, not a final quote. Everything runs in your browser; nothing is stored.',
     heroCta:'Calculate your hourly rate now', heroNote:'Free • No sign-up • Result in a minute', heroChips:['📊 Based on the Egyptian market','🎯 By your experience level','🧾 Covers your costs'], footBrand:'Sa3ty — Price your hour with confidence',
+    nxTitle:'From Nexlova', nxSub:'Follow us and explore our smart business products', nxFb:'Facebook Page', nxWeb:'Official Website',
     steps:['Field','Project','Experience & details','Price','Your costs'],
     cur:'EGP', hours:'h', copied:'Copied ✓',
     rangeTxt:(a,b)=>`Suggested negotiating range: ${a} — ${b} EGP`,
@@ -297,6 +299,7 @@ function applyLang() {
   set('resDisclaimer', L.resDisclaimer);
   set('copyBtn', L.copyBtn); set('restartBtn', L.restartBtn);
   set('backBtn', L.back); set('footNote', L.footNote); set('heroCta', L.heroCta); set('heroNote', L.heroNote); set('footBrand', L.footBrand);
+  set('nxTitle', L.nxTitle); set('nxSub', L.nxSub); set('nxFb', L.nxFb); set('nxWeb', L.nxWeb);
   var hc=$('heroChips'); if(hc&&L.heroChips) hc.innerHTML=L.heroChips.map(function(c){return '<li>'+c+'</li>';}).join('');
   renderSteps(); renderFields(); renderTypes(); renderChips(); updateRate(); updateNav();
   if (S.step === 'result') renderResult();
