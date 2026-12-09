@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>تسعير — حاسبة أسعار الفريلانسر</title>
-<meta name="description" content="احسب سعر شغلك كمستقل: اختار مجالك، حدد تفاصيل المشروع، واعرف أقل سعر تقبله والسعر اللي تطلبه.">
-<meta name="theme-color" content="#FBFAF7">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141414'/%3E%3Ctext x='32' y='45' font-family='Arial' font-size='34' font-weight='bold' fill='%23fff' text-anchor='middle'%3E%D8%AA%3C/text%3E%3C/svg%3E">
+<title>تسعير — سعّر خدمتك بثقة</title>
+<meta name="description" content="تسعير: سعّر خدمتك بثقة. احسب سعر شغلك بناءً على أسعار السوق المصري ومستوى خبرتك ووقتك وتكاليفك.">
+<meta name="theme-color" content="#F97316">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23F97316'/%3E%3Cpath d='M18 14h14l16 16-18 18-16-16z' fill='%23fff'/%3E%3Ccircle cx='25' cy='23' r='3.4' fill='%23F97316'/%3E%3Cpath d='M22 40l6-6 4 4 7-8' fill='none' stroke='%23F97316' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -14,10 +14,10 @@
 <header class="bar">
   <div class="bar-in">
     <div class="brand">
-      <span class="mark" aria-hidden="true">ت</span>
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 3.5h6.5L20 13l-7 7-9.5-9.5z" fill="#fff"/><circle cx="8.2" cy="8.2" r="1.7" fill="#F97316"/><path d="M8 15.5l2.8-2.8 1.9 1.9 3.3-3.8" stroke="#F97316" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       <span class="brand-txt">
         <b id="brandName">تسعير</b>
-        <i id="topTag">حاسبة أسعار الفريلانسر</i>
+        <i id="topTag">سعّر خدمتك بثقة</i>
       </span>
     </div>
     <button class="lang" id="langBtn" type="button">EN</button>
@@ -27,6 +27,7 @@
 <main id="top">
 
   <section class="hero">
+    <span class="hero-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 3.5h6.5L20 13l-7 7-9.5-9.5z" fill="#fff"/><circle cx="8.2" cy="8.2" r="1.7" fill="#F97316"/><path d="M8 15.5l2.8-2.8 1.9 1.9 3.3-3.8" stroke="#F97316" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     <span class="eyebrow" id="heroKicker">للمستقلين والفريلانسرز</span>
     <h1 id="heroTitle">اعرف سعر شغلك <span>قبل ما تتفق</span></h1>
     <p id="heroSub">مش تخمين. اختار مجالك، جاوب على كام سؤال، واطلع برقم مبني على وقتك ومصاريفك وخبرتك وقيمة المشروع عند العميل.</p>
@@ -34,6 +35,7 @@
 
   <div class="progress" id="stepsNav" aria-label="steps"></div>
 
+  <div class="layout">
   <section class="wizard">
 
     <div class="panel" data-panel="1">
@@ -214,6 +216,28 @@
     </div>
   </section>
 
+  <aside class="summary" aria-label="summary">
+    <div class="summary-head">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 3.5h6.5L20 13l-7 7-9.5-9.5z" fill="#fff"/><circle cx="8.2" cy="8.2" r="1.7" fill="#F97316"/><path d="M8 15.5l2.8-2.8 1.9 1.9 3.3-3.8" stroke="#F97316" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span><b id="sumTitle">ملخص التسعير</b><small id="sumTag">سعّر خدمتك بثقة</small></span>
+    </div>
+    <div id="sumBody">
+      <p class="sum-empty" id="sumEmpty">سعرك المقترح هيظهر هنا أول ما تخلص الخطوات.</p>
+      <div id="sumFilled" hidden>
+        <div class="sum-price"><span id="sumPrice">—</span> <small id="sumCur">ج.م</small></div>
+        <p class="sum-range" id="sumRange"></p>
+        <ul class="sum-rows">
+          <li><span id="sumRateLabel">سعر ساعتك الفعلي</span><b id="sumRate">—</b></li>
+          <li><span id="sumHoursLabel">ساعات المشروع</span><b id="sumHours">—</b></li>
+          <li><span id="sumMkAvgLabel">متوسط سعر الساعة في السوق</span><b id="sumMkAvg">—</b></li>
+          <li><span id="sumMkMaxLabel">أعلى سعر ساعة</span><b id="sumMkMax">—</b></li>
+        </ul>
+      </div>
+    </div>
+    <button type="button" class="btn primary" id="sumCopyBtn" disabled>انسخ التسعير</button>
+  </aside>
+  </div>
+
   <div class="nav-btns" id="navBtns">
     <button type="button" class="btn" id="backBtn">رجوع</button>
     <button type="button" class="btn primary" id="nextBtn">التالي</button>
@@ -223,10 +247,44 @@
 
 <footer class="foot">
   <div class="foot-in">
+    <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 3.5h6.5L20 13l-7 7-9.5-9.5z" fill="#fff"/><circle cx="8.2" cy="8.2" r="1.7" fill="#F97316"/><path d="M8 15.5l2.8-2.8 1.9 1.9 3.3-3.8" stroke="#F97316" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     <span id="footNote">الحاسبة أداة تقدير، مش عرض سعر نهائي. الأرقام مبنية على معادلات تسعير الفري لانسر.</span>
   </div>
 </footer>
 
 <script src="app.js"></script>
+<script>
+/* Presentation only: mirror the result into the desktop summary panel. */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var map = [
+    ['resPrice', 'sumPrice'], ['resCur', 'sumCur'], ['resRange', 'sumRange'],
+    ['statRate', 'sumRate'], ['statHours', 'sumHours'],
+    ['mkAvg', 'sumMkAvg'], ['mkMax', 'sumMkMax'],
+    ['statRateLabel', 'sumRateLabel'], ['statHoursLabel', 'sumHoursLabel'],
+    ['mkAvgLabel', 'sumMkAvgLabel'], ['mkMaxLabel', 'sumMkMaxLabel'],
+    ['copyBtn', 'sumCopyBtn'], ['topTag', 'sumTag']
+  ];
+  function sync() {
+    var result = document.querySelector('[data-panel="result"]');
+    var shown = result && !result.classList.contains('hidden');
+    $('sumEmpty').hidden = !!shown;
+    $('sumFilled').hidden = !shown;
+    $('sumCopyBtn').disabled = !shown;
+    var ar = document.documentElement.lang !== 'en';
+    var st = ar ? 'ملخص التسعير' : 'Pricing summary';
+    var se = ar ? 'سعرك المقترح هيظهر هنا أول ما تخلص الخطوات.' : 'Your suggested price will appear here once you finish the steps.';
+    if ($('sumTitle').textContent !== st) $('sumTitle').textContent = st;
+    if ($('sumEmpty').textContent !== se) $('sumEmpty').textContent = se;
+    map.forEach(function (p) {
+      var src = $(p[0]), dst = $(p[1]);
+      if (src && dst && dst.textContent !== src.textContent) dst.textContent = src.textContent;
+    });
+  }
+  $('sumCopyBtn').addEventListener('click', function () { var b = $('copyBtn'); if (b) b.click(); });
+  new MutationObserver(sync).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'lang'] });
+  sync();
+})();
+</script>
 </body>
 </html>
