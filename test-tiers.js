@@ -124,5 +124,13 @@ ok('value select does not advance', run('S.step') === 3, run('S.step'));
 els['nextBtn'].click();
 ok('next from step 3 shows result', run('S.step') === 'result', run('S.step'));
 
+/* ===== Font (Almarai) + dark mode ===== */
+ok('Almarai font link in HTML', /family=Almarai:wght@300;400;700;800/.test(html));
+ok('Almarai in CSS font stack', /font-family:"Almarai"/.test(css));
+ok('no Cairo left', !/Cairo/.test(html) && !/Cairo/.test(css));
+ok('dark theme styles in CSS', /\[data-theme="dark"\]/.test(css) && /--bg:#0B1220/.test(css));
+ok('theme toggle button in HTML', /id="themeBtn"/.test(html) && /الوضع الليلي/.test(html));
+ok('theme persists via localStorage + system default', /sa3ty-theme/.test(html) && /prefers-color-scheme: dark/.test(html));
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
