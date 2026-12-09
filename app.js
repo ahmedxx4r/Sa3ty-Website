@@ -80,7 +80,7 @@ function marketFor() {
 }
 
 /* Flow order: field -> project -> experience/details -> RESULT -> costs check (last, optional). */
-const STEP_ORDER = [1, 2, 3, 'result', 5];
+const STEP_ORDER = [1, 2, 3, 4, 'result'];
 
 /* ============ I18N ============ */
 const T = {
@@ -91,7 +91,7 @@ const T = {
     s1Title:'اختار مجالك', s1Sub:'كل مجال له أنواع خدمات مختلفة، اختار اللي يناسب شغلك.',
     s2Title:'تفاصيل المشروع', s2Sub:'اختار نوع الخدمة، واكتب هتاخد منك كام ساعة',
     s3Title:'مستوى خبرتك وتفاصيل المشروع', s3Sub:'مستوى الخبرة بيحدد نطاق سعر السوق اللي هنحسب عليه، والصعوبة وحجم العميل بيظبطوا سعر ساعتك.',
-    s5Title:'تأكد إن السعر بيغطي تكاليفك', s5Sub:'خطوة أخيرة اختيارية: اكتب مصاريفك الشهرية وهنقارنها بالسعر المقترح. لو السعر مش بيغطي تكاليفك، هنرفعه لأقل سعر يغطيها.',
+    s5Title:'اكتب تكاليفك بنفسك', s5Sub:'اكتب مصاريفك الشهرية الحقيقية بإيدك وهنحسب أقل سعر يغطيها قبل ما نطلع السعر النهائي. لو السعر المقترح مش بيغطي تكاليفك هنرفعه.',
     gTier:'مستوى خبرتك في المجال ده',
     hoursLabel:'الخدمة دي هتاخد منك كام ساعة؟', hoursHint:'اكتب عدد الساعات اللي الخدمة هتاخدها منك فعليًا، على حسب خبرتك وشغلك اللي فات.', hoursRequired:'اكتب عدد الساعات الأول عشان نكمل 👆',
     lblTools:'تكلفة الأدوات والاشتراكات شهريًا (ج.م)',
@@ -115,7 +115,7 @@ const T = {
     totalSplit:(tools,net)=>`من إجمالي السعر: أدوات واشتراكات ${tools} ج.م، وصافي ليك ${net} ج.م.`,
     floorRaised:(f)=>`السعر اترفع لأقل سعر يغطي تكاليفك (${f} ج.م) لأن سعر السوق كان أقل منه.`,
     floorOk:(f)=>`السعر المقترح بيغطي تكاليفك (أقل سعر يغطيها ${f} ج.م).`,
-    costsBtn:'تأكد إن السعر بيغطي تكاليفك', backToResult:'ارجع للنتيجة',
+    costsBtn:'عدّل تكاليفك', backToResult:'شوف السعر النهائي',
     verdictTitle:'نتيجة التأكد من التكاليف',
     vCostRate:'سعر ساعة تكاليفك', vFloor:'أقل سعر يغطي تكاليفك', vSuggested:'السعر المقترح من السوق', vFinal:'السعر النهائي بعد التأكد',
     liTierAvg:(tier)=>`متوسط سعر الساعة في السوق لمستوى ${tier}`, liMktBase:'سعر مشروعك بمتوسط السوق (الساعات × المتوسط)',
@@ -130,7 +130,7 @@ const T = {
     footNote:'أداة تقدير — الأرقام تقديرية وليست عرض سعر نهائي. كل الحساب بيتم في المتصفح، ومفيش أي بيانات بتتسجل.',
     heroCta:'احسب سعر ساعتك دلوقتي', heroNote:'مجانًا • من غير تسجيل • النتيجة في دقيقة', heroChips:['📊 مبني على السوق المصري','🎯 حسب مستوى خبرتك','🧾 بيغطي تكاليفك'], footBrand:'ساعتي — سعّر ساعتك بثقة',
     nxTitle:'الشركة المنتجة', nxSub:'Nexlova — حلول ذكاء اصطناعي للأعمال', nxFb:'صفحة فيسبوك', nxWeb:'الموقع الرسمي',
-    steps:['المجال','المشروع','الخبرة والتفاصيل','السعر','تكاليفك'],
+    steps:['المجال','المشروع','الخبرة والتفاصيل','تكاليفك','السعر'],
     cur:'ج.م', hours:'ساعة', copied:'اتنسخ ✓',
     rangeTxt:(a,b)=>`نطاق تفاوض مقترح: ${a} — ${b} ج.م`,
     ctx:(f,t,h)=>`${f} · ${t} · ${h} ساعة`,
@@ -150,7 +150,7 @@ const T = {
     s1Title:'Pick your field', s1Sub:'Each field has different service types. Pick the one that fits your work.',
     s2Title:'Project details', s2Sub:'Pick the service type, then write how many hours it will take you.',
     s3Title:'Your experience level & project details', s3Sub:'Your experience level picks the market band we price from; difficulty and client size tune your hourly rate.',
-    s5Title:'Check the price covers your costs', s5Sub:'A final optional step: enter your monthly costs and we compare them with the suggested price. If it does not cover your costs, we raise it to the lowest price that does.',
+    s5Title:'Enter your own costs', s5Sub:'Type your real monthly costs yourself and we compute the lowest price that covers them before showing the final price. If the suggested price does not cover your costs, we raise it.',
     gTier:'Your experience level in this field',
     hoursLabel:'How many hours will this service take you?', hoursHint:'Write the actual hours this service will take you, based on your experience and past work.', hoursRequired:'Write the number of hours first so we can continue 👆',
     lblTools:'Tools and subscriptions per month (EGP)',
@@ -174,7 +174,7 @@ const T = {
     totalSplit:(tools,net)=>`Of the total price: tools & subscriptions ${tools} EGP, your net ${net} EGP.`,
     floorRaised:(f)=>`The price was raised to the lowest price covering your costs (${f} EGP) because the market price was below it.`,
     floorOk:(f)=>`The suggested price covers your costs (lowest covering price ${f} EGP).`,
-    costsBtn:'Check the price covers your costs', backToResult:'Back to the result',
+    costsBtn:'Edit your costs', backToResult:'See the final price',
     verdictTitle:'Costs-check result',
     vCostRate:'Your cost hourly rate', vFloor:'Lowest price covering your costs', vSuggested:'Market suggested price', vFinal:'Final price after the check',
     liTierAvg:(tier)=>`Market average hourly rate for the ${tier} level`, liMktBase:'Your project at the market average (hours × average)',
@@ -189,7 +189,7 @@ const T = {
     footNote:'An estimating tool, not a final quote. Everything runs in your browser; nothing is stored.',
     heroCta:'Calculate your hourly rate now', heroNote:'Free • No sign-up • Result in a minute', heroChips:['📊 Based on the Egyptian market','🎯 By your experience level','🧾 Covers your costs'], footBrand:'Sa3ty — Price your hour with confidence',
     nxTitle:'Produced by', nxSub:'Nexlova — AI solutions for business', nxFb:'Facebook Page', nxWeb:'Official Website',
-    steps:['Field','Project','Experience & details','Price','Your costs'],
+    steps:['Field','Project','Experience & details','Your costs','Price'],
     cur:'EGP', hours:'h', copied:'Copied ✓',
     rangeTxt:(a,b)=>`Suggested negotiating range: ${a} — ${b} EGP`,
     ctx:(f,t,h)=>`${f} · ${t} · ${h}h`,
@@ -428,7 +428,7 @@ function updateNav() {
   const nb = $('navBtns');
   nb.classList.toggle('hidden', S.step === 'result');
   back.disabled = S.step === 1;
-  next.textContent = S.step === 3 ? t('showResult') : (S.step === 5 ? t('backToResult') : t('next'));
+  next.textContent = S.step === 4 ? t('showResult') : t('next');
   let ok = true;
   if (S.step === 1) ok = S.field !== null;
   if (S.step === 2) ok = S.field !== null && (+S.hours > 0);
@@ -438,17 +438,17 @@ function updateNav() {
     hh.textContent = hoursOk ? t('hoursHint') : t('hoursRequired');
     hh.classList.toggle('warn', !hoursOk);
   }
-  if (S.step === 5) ok = (+S.sellHours > 0);
+  if (S.step === 4) ok = (+S.sellHours > 0);
   next.disabled = !ok;
 }
 
 function go(step, skipScroll) {
   S.step = step;
-  if (step === 5) S.costsChecked = true;   // opening the costs step activates floor + tools split
+  if (step === 4) S.costsChecked = true;   // opening the costs step activates floor + tools split
   document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden'));
   const target = document.querySelector('[data-panel="' + step + '"]');
   if (target) target.classList.remove('hidden');
-  if (step === 5) updateRate();
+  if (step === 4) updateRate();
   if (step === 'result') renderResult();
   renderSteps(); updateNav();
   if (!skipScroll) {
@@ -565,16 +565,14 @@ $('langBtn').onclick = () => {
   applyLang();
 };
 $('nextBtn').onclick = () => {
-  if (S.step === 3) { go('result'); return; }
-  if (S.step === 5) { go('result'); return; }
+  if (S.step === 4) { go('result'); return; }
   go(S.step + 1);
 };
 $('backBtn').onclick = () => {
-  if (S.step === 5) { go('result'); return; }
-  if (S.step === 'result') { go(3); return; }
+  if (S.step === 'result') { go(4); return; }
   if (S.step > 1) go(S.step - 1);
 };
-$('costsBtn').onclick = () => go(5);
+$('costsBtn').onclick = () => go(4);
 $('restartBtn').onclick = () => { go(1); };
 $('copyBtn').onclick = copyQuote;
 
