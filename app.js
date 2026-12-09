@@ -108,7 +108,6 @@ const T = {
     mkProj:(h,avgP,maxP)=>`لمشروعك (${h} ساعة): بسعر السوق المتوسط ${avgP} ج.م، وبأعلى سعر ساعة يوصل ${maxP} ج.م.`,
     mkNote:'بناءً على أسعار السوق المصري المنشورة حسب مستوى الخبرة (أدلة أسعار الفريلانسر، قوائم أسعار استوديوهات، وأسعار Upwork مصر) — ديسمبر 2026. أرقام تقديرية بتتغير مع السوق.',
     mkHint:'في الخطوة الجاية هتختار مستوى خبرتك، وعلى أساسه هنطلع سعر ساعة السوق المناسب ليك.',
-    tierAvgNote:(a)=>`${a} ج.م/ساعة`,
     effHourly:(h)=>`سعر ساعتك الفعلي ${h} ج.م/ساعة`,
     splitLine:(h,tools,net)=>`سعر ساعتك ${h} ج.م شامل أدوات واشتراكات بقيمة ${tools} ج.م/ساعة، والصافي ${net} ج.م/ساعة.`,
     splitPending:'تفصيلة الأدوات والصافي هتظهر بعد خطوة التأكد من التكاليف.',
@@ -167,7 +166,6 @@ const T = {
     mkProj:(h,avgP,maxP)=>`For your project (${h}h): at the market average ${avgP} EGP; at the highest hourly rate it reaches ${maxP} EGP.`,
     mkNote:'Based on published Egyptian market rates by experience level (freelance rate guides, studio price lists, Upwork Egypt rates) — December 2026. Estimates that move with the market.',
     mkHint:'Next you will pick your experience level, and we will pull the market hourly rate that fits it.',
-    tierAvgNote:(a)=>`${a} EGP/h`,
     effHourly:(h)=>`Your effective hourly rate is ${h} EGP/h`,
     splitLine:(h,tools,net)=>`Your hourly rate of ${h} EGP includes tools & subscriptions worth ${tools} EGP/h; your net is ${net} EGP/h.`,
     splitPending:'The tools/net split appears after the costs-check step.',
@@ -377,13 +375,12 @@ function chipRow(el, list, key) {
 function renderTierChips() {
   const el = $('tierRow');
   el.innerHTML = '';
-  const bands = (S.field !== null && MARKET[FIELDS[S.field].id]) || MARKET.custom;
   TIERS.forEach((tier, i) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'chip' + (S.tier === i ? ' sel' : '');
     b.innerHTML = '<b>' + (S.lang === 'ar' ? tier.ar : tier.en) + '</b><small>' +
-      (S.lang === 'ar' ? tier.na : tier.ne) + ' · ' + t('tierAvgNote')(fmt(bands[tier.id].avg)) + '</small>';
+      (S.lang === 'ar' ? tier.na : tier.ne) + '</small>';
     b.onclick = () => { S.tier = i; renderChips(); updateNav(); };
     el.appendChild(b);
   });
