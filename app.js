@@ -85,7 +85,7 @@ const STEP_ORDER = [1, 2, 3, 'result', 5];
 /* ============ I18N ============ */
 const T = {
   ar:{
-    brand:'تسعير', topTag:'حاسبة أسعار الفريلانسر', kicker:'للمستقلين والفريلانسرز',
+    brand:'تسعير', topTag:'سعّر خدمتك بثقة', kicker:'للمستقلين والفريلانسرز',
     heroTitle:'اعرف سعر شغلك <span>قبل ما تتفق</span>',
     heroSub:'مش تخمين. اختار مجالك، جاوب على كام سؤال، واطلع برقم مبني على وقتك ومصاريفك وخبرتك وقيمة المشروع عند العميل.',
     s1Title:'اختار مجالك', s1Sub:'كل مجال له أنواع خدمات مختلفة، اختار اللي يناسب شغلك.',
@@ -143,7 +143,7 @@ const T = {
     months:'الشهر', empty:'اختار الأول'
   },
   en:{
-    brand:"Tas'eer", topTag:'Freelance pricing calculator', kicker:'For freelancers',
+    brand:"Tas'eer", topTag:'Price your service with confidence', kicker:'For freelancers',
     heroTitle:'Know your price <span>before you agree</span>',
     heroSub:'No guessing. Pick your field, answer a few questions, and get a number built on your time, costs, experience and the value of the work to the client.',
     s1Title:'Pick your field', s1Sub:'Each field has different service types. Pick the one that fits your work.',
@@ -274,7 +274,7 @@ function applyLang() {
   $('langBtn').textContent = S.lang === 'ar' ? 'EN' : 'عربي';
   const set = (id, val) => { const el = $(id); if (el) el.textContent = val; };
   set('brandName', L.brand); set('topTag', L.topTag); set('heroKicker', L.kicker);
-  document.title = S.lang === 'ar' ? 'تسعير — حاسبة أسعار الفريلانسر' : "Tas'eer — Freelance pricing calculator";
+  document.title = S.lang === 'ar' ? 'تسعير — سعّر خدمتك بثقة' : "Tas'eer — Price your service with confidence";
   $('heroTitle').innerHTML = L.heroTitle;
   set('heroSub', L.heroSub);
   set('s1Title', L.s1Title); set('s1Sub', L.s1Sub);
