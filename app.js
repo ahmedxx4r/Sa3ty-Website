@@ -330,7 +330,7 @@ function renderFields() {
     b.onclick = () => {
       S.field = i; S.type = 0;
       renderFields(); renderTypes(); updateNav();
-      if (S.step === 1) setTimeout(() => go(2), 180);
+      /* No auto-advance: the user moves on only by pressing «التالي». */
     };
     grid.appendChild(b);
   });
@@ -352,7 +352,7 @@ function renderTypes() {
     b.onclick = () => {
       S.type = i;
       renderTypes(); updateNav();
-      $('hoursInput').focus();
+      /* No auto-focus: focusing the hours input on mobile opens the keyboard and zooms/jumps the page. */
     };
     grid.appendChild(b);
   });
