@@ -140,5 +140,9 @@ ok('tier cards show name + description only, no price', tierBtns.every(b => /<b>
 ok('result still shows effective hourly (AR)', run(`T.ar.effHourly('700')`).includes('700 ج.م/ساعة'), run(`T.ar.effHourly('700')`));
 ok('result still shows effective hourly (EN)', run(`T.en.effHourly('700')`).includes('700 EGP/h'), run(`T.en.effHourly('700')`));
 
+/* ===== Footer legal lines ===== */
+ok('footer copyright line in English LTR', /<div class="foot-legal" dir="ltr" lang="en">[\s\S]*© 2026 Nexlova\. All rights reserved\./.test(html));
+ok('footer creator line in English', html.includes('Created by Ahmed Atef'));
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
