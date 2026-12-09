@@ -143,6 +143,8 @@ ok('result still shows effective hourly (EN)', run(`T.en.effHourly('700')`).incl
 /* ===== Footer legal lines ===== */
 ok('footer copyright line in English LTR', /<div class="foot-legal" dir="ltr" lang="en">[\s\S]*© 2026 Nexlova\. All rights reserved\./.test(html));
 ok('footer creator line in English', html.includes('Created by Ahmed Atef'));
+ok('footer Facebook link opens in new tab', /href="https:\/\/www\.facebook\.com\/nexlova" target="_blank" rel="noopener"/.test(html) && html.includes('Nexlova on Facebook'));
+ok('footer Nexlova website link opens in new tab', /href="https:\/\/nexlova\.space" target="_blank" rel="noopener"/.test(html) && html.includes('nexlova.space'));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
